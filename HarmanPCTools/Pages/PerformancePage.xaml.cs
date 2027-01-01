@@ -34,24 +34,38 @@ public partial class PerformancePage : UserControl
         _busy = true;
         int generation = _generation;
         var monitor = _monitor;
+        PerformanceReading? reading = null;
+        try { reading = await Task.Run(monitor.Sample).ConfigureAwait(false); }
+        catch { /* report unavailable sample on the UI dispatcher */ }
+
+        // Explicitly marshal every UI update, including resume/error paths, to the
+        // page dispatcher. Programmatic navigation can lack a synchronization context.
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
         try
         {
-            var reading = await Task.Run(monitor.Sample);
-            if (generation != _generation || _paused || !IsLoaded) return;
-            ApplyReading(reading);
+            await Dispatcher.InvokeAsync(() =>
+            {
+                try
+                {
+                    if (generation != _generation || _paused || !IsLoaded) return;
+                    if (reading is not null)
+                    {
+                        try { ApplyReading(reading); return; }
+                        catch (InvalidOperationException) { }
+                    }
+                    StatusText.Text = "A sample was unavailable. Retrying. Previous readings may be stale.";
+                    _history.Clear();
+                    CpuLine.Points = new PointCollection();
+                    RamLine.Points = new PointCollection();
+                }
+                finally { _busy = false; }
+            }).Task.ConfigureAwait(false);
         }
-        catch
-        {
-            if (generation != _generation || !IsLoaded || _paused) return;
-            StatusText.Text = "A sample was unavailable. Retrying. Previous readings may be stale.";
-            _history.Clear();
-            CpuLine.Points = new PointCollection();
-            RamLine.Points = new PointCollection();
-        }
-        finally { _busy = false; }
+        catch (OperationCanceledException) when (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) { }
     }
 
     // Same rendering path used by live telemetry and the Windows regression test.
+
     internal void ApplyReading(PerformanceReading reading)
     {
         _latest = reading;

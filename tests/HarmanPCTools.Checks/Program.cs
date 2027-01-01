@@ -133,6 +133,7 @@ internal static class Program
         var bench = BenchmarkService.Run(CancellationToken.None, duration: TimeSpan.FromMilliseconds(60));
         Check(bench.HashMiBPerSecond > 0 && bench.CopyMiBPerSecond > 0, "Bounded actual benchmark smoke");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri("pack://application:,,,/HarmanPCTools;component/Styles.xaml", UriKind.Absolute) });
         ThemeService.ApplyTheme(ThemeService.Themes[0], save: false);
