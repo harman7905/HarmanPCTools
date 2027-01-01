@@ -19,9 +19,9 @@
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource ModernValue}" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding Driver, StringFormat='Driver {0}'}" Style="{StaticResource ModernBody}" Margin="0,3,0,10"/>
                                 <UniformGrid Columns="3">
-                                    <StackPanel Margin="0,0,12,0"><TextBlock Text="GPU LOAD" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Utilization}" Style="{StaticResource MetricValue}"/><ProgressBar Maximum="100" Value="{Binding UsageBar}" Style="{StaticResource MetricBar}"/></StackPanel>
+                                    <StackPanel Margin="0,0,12,0"><TextBlock Text="GPU LOAD" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Utilization}" Style="{StaticResource MetricValue}"/><ProgressBar Maximum="100" Value="{Binding UsageBar, Mode=OneWay}" Style="{StaticResource MetricBar}"/></StackPanel>
                                     <StackPanel Margin="0,0,12,0"><TextBlock Text="GPU TEMPERATURE" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Temperature}" Style="{StaticResource ModernValue}" Margin="0,9,0,8"/></StackPanel>
-                                    <StackPanel><TextBlock Text="VRAM" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Memory}" Style="{StaticResource ModernValue}" Margin="0,9,0,8"/><ProgressBar Maximum="100" Value="{Binding MemoryBar}" Style="{StaticResource MetricBar}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="VRAM" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Memory}" Style="{StaticResource ModernValue}" Margin="0,9,0,8"/><ProgressBar Maximum="100" Value="{Binding MemoryBar, Mode=OneWay}" Style="{StaticResource MetricBar}"/></StackPanel>
                                 </UniformGrid>
                             </StackPanel>
                         </Border>

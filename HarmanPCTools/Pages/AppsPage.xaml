@@ -15,11 +15,11 @@
         </Border>
         <DataGrid Grid.Row="2" x:Name="AppGrid" Style="{StaticResource TitaniumDataGrid}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="APPLICATION" Binding="{Binding Name}" Width="2*"/>
-                <DataGridTextColumn Header="PUBLISHER" Binding="{Binding Publisher}" Width="1.35*"/>
-                <DataGridTextColumn Header="VERSION" Binding="{Binding Version}" Width="*"/>
-                <DataGridTextColumn Header="SCOPE" Binding="{Binding Scope}" Width="*"/>
-                <DataGridTextColumn Header="EST. SIZE" Binding="{Binding Size}" SortMemberPath="EstimatedBytes" Width="*"/>
+                <DataGridTextColumn Header="APPLICATION" Binding="{Binding Name, Mode=OneWay}" Width="2*"/>
+                <DataGridTextColumn Header="PUBLISHER" Binding="{Binding Publisher, Mode=OneWay}" Width="1.35*"/>
+                <DataGridTextColumn Header="VERSION" Binding="{Binding Version, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="SCOPE" Binding="{Binding Scope, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="EST. SIZE" Binding="{Binding Size, Mode=OneWay}" SortMemberPath="EstimatedBytes" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
         <StackPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppStatus" Style="{StaticResource ModernBody}"/><TextBlock Text="Registry inventory is incomplete for Microsoft Store apps; estimated sizes are vendor-reported, not measured disk usage." Style="{StaticResource ModernBody}" Margin="0,5,0,0"/></StackPanel>
