@@ -195,9 +195,9 @@ internal static class Program
             ((TextBlock)dashboard.FindName("TrendStatus")).Text = "Design preview • synthetic readings";
             Capture((FrameworkElement)main.FindName("ShellRoot"), Path.Combine(args[1], "titanium-dashboard.png"));
             // Use an offscreen Performance view with populated fixtures.
-            var sample = reading with { System = preview, Processes = [new("Example application", 889, 18, 240),new("Example service", 90, 3, 128)] };
+            var previewSample = reading with { System = preview, Processes = [new("Example application", 889, 18, 240),new("Example service", 90, 3, 128)] };
             var previewPerformance = new PerformancePage();
-            for (int i = 0; i < 12; i++) previewPerformance.ApplyReading(sample with { System = preview with { CpuUsage = 12 + (i * 13 % 55), MemoryUsage = 46 + i % 6 } });
+            for (int i = 0; i < 12; i++) previewPerformance.ApplyReading(previewSample with { System = preview with { CpuUsage = 12 + (i * 13 % 55), MemoryUsage = 46 + i % 6 } });
             ((TextBlock)previewPerformance.FindName("StatusText")).Text = "Design preview • synthetic readings";
             Render(previewPerformance, Path.Combine(args[1], "performance-preview.png"));
 
