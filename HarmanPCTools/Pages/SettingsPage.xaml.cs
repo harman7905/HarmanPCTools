@@ -16,8 +16,22 @@ public partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
+        if (StoreEditionInfo.IsStoreBuild)
+        {
+            StartWithWindowsCheck.Visibility = Visibility.Collapsed;
+            StartupHint.Text = "Startup is managed by Windows. Use the Startup Apps page to enable or disable this app.";
+            StoreStartupButton.Visibility = Visibility.Visible;
+            LatestReleaseLabel.Visibility = Visibility.Collapsed;
+            LatestReleaseRow.Visibility = Visibility.Collapsed;
+            LatestReleaseButton.Visibility = Visibility.Collapsed;
+            UpdateHint.Text = "Microsoft Store manages updates for this edition. GitHub is the source-code repository.";
+            ReleaseChannelText.Text = "Microsoft Store";
+        }
         RefreshView();
     }
+
+    private void StoreStartup_Click(object sender, RoutedEventArgs e)
+        => WindowsToolsService.OpenSettings("ms-settings:startupapps", "Startup Apps");
 
     private void RefreshView()
     {
@@ -26,7 +40,7 @@ public partial class SettingsPage : UserControl
         OpenLastPageCheck.IsChecked = settings.OpenLastPageOnStartup;
         DataFolderText.Text = AppSettingsService.DirectoryPath;
         LastPageText.Text = settings.LastOpenedPage;
-        StartupStatusText.Text = settings.StartWithWindows ? "Enabled" : "Disabled";
+        StartupStatusText.Text = StoreEditionInfo.IsStoreBuild ? "Managed by Windows" : (settings.StartWithWindows ? "Enabled" : "Disabled");
     }
 
     private void StartWithWindows_Click(object sender, RoutedEventArgs e)
@@ -63,7 +77,10 @@ public partial class SettingsPage : UserControl
 
     private void CheckForUpdates_Click(object sender, RoutedEventArgs e)
     {
-        OpenUrl(ReleasesUrl, "The GitHub releases page could not be opened.");
+        if (StoreEditionInfo.IsStoreBuild)
+            OpenUrl("ms-windows-store://downloadsandupdates", "Microsoft Store could not be opened.");
+        else
+            OpenUrl(ReleasesUrl, "The GitHub releases page could not be opened.");
     }
 
     private static void OpenUrl(string url, string errorMessage)
@@ -102,7 +119,9 @@ public partial class SettingsPage : UserControl
     private void ResetSettings_Click(object sender, RoutedEventArgs e)
     {
         var result = MessageBox.Show(
-            "Reset Harman PC Toolkit settings to their defaults? This will also disable Start with Windows.",
+            StoreEditionInfo.IsStoreBuild
+                ? "Reset local toolkit settings to their defaults? Windows startup settings will remain unchanged."
+                : "Reset Harman PC Toolkit settings to their defaults? This will also disable Start with Windows.",
             "Reset Settings",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);

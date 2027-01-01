@@ -11,7 +11,7 @@ namespace HarmanPCTools.Services;
 public sealed class GameShortcutService
 {
     private static readonly string SettingsDirectory =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmanPCTools");
+        StoreEditionInfo.DataDirectory;
 
     private static readonly string SettingsFile =
         Path.Combine(SettingsDirectory, "games.json");

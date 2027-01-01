@@ -18,7 +18,7 @@ public sealed class GameProfileService
     public TimeSpan Elapsed => _session.Elapsed;
     public GameProfileService(string? file = null)
     {
-        _file = file ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmanPCTools", "gaming-profiles.json");
+        _file = file ?? Path.Combine(StoreEditionInfo.DataDirectory, "gaming-profiles.json");
         try
         {
             if (File.Exists(_file))

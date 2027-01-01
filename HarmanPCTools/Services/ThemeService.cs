@@ -11,7 +11,7 @@ namespace HarmanPCTools.Services;
 public static class ThemeService
 {
     private static readonly string SettingsDirectory =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmanPCTools");
+        StoreEditionInfo.DataDirectory;
 
     private static readonly string SettingsFile =
         Path.Combine(SettingsDirectory, "theme.json");

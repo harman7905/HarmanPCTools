@@ -8,7 +8,7 @@ namespace HarmanPCTools.Services;
 public static class AppSettingsService
 {
     public static readonly string DirectoryPath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmanPCTools");
+        StoreEditionInfo.DataDirectory;
 
     private static readonly string FilePath =
         Path.Combine(DirectoryPath, "settings.json");
@@ -43,6 +43,7 @@ public static class AppSettingsService
 
     public static void SetStartWithWindows(bool enabled)
     {
+        if (StoreEditionInfo.IsStoreBuild) return;
         Current.StartWithWindows = enabled;
         StartupService.SetEnabled(enabled);
         Save();

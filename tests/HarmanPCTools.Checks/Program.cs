@@ -138,6 +138,19 @@ internal static class Program
         { Source = new Uri("pack://application:,,,/HarmanPCTools;component/Styles.xaml", UriKind.Absolute) });
         ThemeService.ApplyTheme(ThemeService.Themes[0], save: false);
         Check(ThemeService.Current.Name == "Titanium", "New default theme");
+        if (args.Contains("--store"))
+        {
+            Check(StoreEditionInfo.IsStoreBuild, "Store compilation flag");
+            Check(AppSettingsService.DirectoryPath.EndsWith("HarmanPCTools.StorePreview", StringComparison.OrdinalIgnoreCase), "Unregistered Store tests use isolated data folder");
+            var settingsPage = new SettingsPage();
+            Check(((FrameworkElement)settingsPage.FindName("StartWithWindowsCheck")).Visibility == Visibility.Collapsed &&
+                  ((FrameworkElement)settingsPage.FindName("StoreStartupButton")).Visibility == Visibility.Visible,
+                  "Store startup is managed through Windows Settings");
+            Check(((FrameworkElement)settingsPage.FindName("LatestReleaseButton")).Visibility == Visibility.Collapsed &&
+                  ((TextBlock)settingsPage.FindName("ReleaseChannelText")).Text == "Microsoft Store",
+                  "Store edition uses Store update channel");
+        }
+
         var home = new HomePage();
         var performance = new PerformancePage();
         var search = new ToolSearchWindow();
@@ -186,7 +199,7 @@ internal static class Program
         main.NavigateTo("Home");
         var dashboard = (HomePage)((ContentControl)main.FindName("PageHost")).Content;
         Check(dashboard.FindName("CpuBar") is MetricRing, "New dashboard circular meters load");
-        if (args.Length == 2 && args[0] == "--screenshots")
+        if (args.Length >= 2 && args[0] == "--screenshots")
         {
             Directory.CreateDirectory(args[1]);
             // Synthetic dashboard data; no machine identifiers captured.

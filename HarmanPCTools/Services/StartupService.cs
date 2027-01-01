@@ -10,6 +10,7 @@ public static class StartupService
 
     public static bool IsEnabled()
     {
+        if (StoreEditionInfo.IsStoreBuild) return false;
         try
         {
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKey, false);
@@ -23,6 +24,7 @@ public static class StartupService
 
     public static void SetEnabled(bool enabled)
     {
+        if (StoreEditionInfo.IsStoreBuild) return;
         try
         {
             using RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKey);
@@ -40,3 +42,4 @@ public static class StartupService
         catch { }
     }
 }
+

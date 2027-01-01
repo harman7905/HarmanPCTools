@@ -20,7 +20,8 @@
                     <TextBlock Text="Startup behavior" Style="{StaticResource ModernCardTitle}"/>
                     <TextBlock Text="Choose what the toolkit should remember when Windows starts and when you open the app again." Style="{StaticResource ModernBody}" Margin="0,4,0,14"/>
                     <CheckBox x:Name="StartWithWindowsCheck" Content="Launch Harman PC Toolkit with Windows" Style="{StaticResource CheckBoxModern}" Click="StartWithWindows_Click"/>
-                    <TextBlock Text="Adds or removes the app from your Windows user startup entries." Style="{StaticResource ModernBody}" Margin="0,0,0,13"/>
+                    <TextBlock x:Name="StartupHint" Text="Adds or removes the app from your Windows user startup entries." Style="{StaticResource ModernBody}" Margin="0,0,0,13"/>
+                    <Button x:Name="StoreStartupButton" Content="Open Windows Startup Settings" Style="{StaticResource SecondaryButton}" Click="StoreStartup_Click" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,0,0,12"/>
                     <CheckBox x:Name="OpenLastPageCheck" Content="Open the last page when the app starts" Style="{StaticResource CheckBoxModern}" Click="OpenLastPage_Click"/>
                     <TextBlock Text="Return to the page you were using the last time Harman PC Toolkit closed." Style="{StaticResource ModernBody}"/>
                 </StackPanel>
@@ -47,16 +48,16 @@
                     <TextBlock Margin="0,0,0,12">
                         <Hyperlink x:Name="RepositoryLink" Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" Click="RepositoryLink_Click">https://github.com/harman7905/HarmanPCTools</Hyperlink>
                     </TextBlock>
-                    <TextBlock Text="Latest stable release" Style="{StaticResource InfoLabel}" Margin="0,0,0,3"/>
-                    <TextBlock Margin="0,0,0,12">
+                    <TextBlock x:Name="LatestReleaseLabel" Text="Latest stable release" Style="{StaticResource InfoLabel}" Margin="0,0,0,3"/>
+                    <TextBlock x:Name="LatestReleaseRow" Margin="0,0,0,12">
                         <Hyperlink x:Name="LatestReleaseLink" Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" Click="LatestReleaseLink_Click">https://github.com/harman7905/HarmanPCTools/releases/latest</Hyperlink>
                     </TextBlock>
                     <StackPanel Orientation="Horizontal">
                         <Button Content="Open GitHub" Style="{StaticResource PrimaryButton}" Click="OpenRepository_Click" Margin="0,0,8,0"/>
-                        <Button Content="Latest Release" Style="{StaticResource SecondaryButton}" Click="OpenLatestRelease_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="LatestReleaseButton" Content="Latest Release" Style="{StaticResource SecondaryButton}" Click="OpenLatestRelease_Click" Margin="0,0,8,0"/>
                         <Button Content="Check for Updates" Style="{StaticResource SecondaryButton}" Click="CheckForUpdates_Click"/>
                     </StackPanel>
-                    <TextBlock Text="The public releases page is the official place to find future stable versions." Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="UpdateHint" Text="The public releases page is the official place to find future stable versions." Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
                 </StackPanel>
             </Border>
 
@@ -67,8 +68,8 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Version" Style="{StaticResource InfoLabel}"/>
                     <TextBlock Grid.Column="1" Text="3.0.1" Style="{StaticResource ModernValue}"/>
-                    <TextBlock Grid.Row="1" Text="Latest stable" Style="{StaticResource InfoLabel}" Margin="0,12,0,0"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="v2.0.2" Style="{StaticResource ModernValue}" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="ReleaseChannelLabel" Grid.Row="1" Text="Release channel" Style="{StaticResource InfoLabel}" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="ReleaseChannelText" Grid.Row="1" Grid.Column="1" Text="GitHub" Style="{StaticResource ModernValue}" Margin="0,12,0,0"/>
                     <TextBlock Grid.Row="2" Text="Last opened page" Style="{StaticResource InfoLabel}" Margin="0,12,0,0"/>
                     <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LastPageText" Style="{StaticResource ModernValue}" Margin="0,12,0,0"/>
                     <TextBlock Grid.Row="3" Text="Startup enabled" Style="{StaticResource InfoLabel}" Margin="0,12,0,0"/>

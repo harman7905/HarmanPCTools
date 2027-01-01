@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     {
         _rememberNavigation = rememberNavigation;
         InitializeComponent();
+        if (StoreEditionInfo.IsStoreBuild) Title = StoreEditionInfo.DisplayName + " • Titanium";
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         Closing += (_, e) =>
         {
