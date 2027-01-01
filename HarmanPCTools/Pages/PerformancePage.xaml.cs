@@ -16,6 +16,8 @@ public partial class PerformancePage : UserControl
     private PerformanceReading? _latest;
     private bool _busy, _paused;
     private int _generation;
+    internal int SampleCount => _history.Count;
+    internal bool SamplingActive => _timer.IsEnabled;
 
     public PerformancePage()
     {
@@ -36,26 +38,7 @@ public partial class PerformancePage : UserControl
         {
             var reading = await Task.Run(monitor.Sample);
             if (generation != _generation || _paused || !IsLoaded) return;
-            _latest = reading;
-            var s = reading.System;
-            CpuText.Text = $"{s.CpuUsage:0}%";
-            CpuDetail.Text = $"{s.ProcessorCount} logical processors";
-            RamText.Text = s.TotalMemoryGb > 0 ? $"{s.MemoryUsage:0}%" : "—";
-            RamDetail.Text = s.TotalMemoryGb > 0 ? $"{s.FreeMemoryGb:0.0} GB available of {s.TotalMemoryGb:0.0} GB" : "Memory reading unavailable";
-            PowerText.Text = reading.PowerStatus;
-            UptimeText.Text = $"Uptime: {s.Uptime}";
-            DownloadText.Text = PerformanceMonitorService.FormatRate(reading.DownloadBytesPerSecond);
-            UploadText.Text = PerformanceMonitorService.FormatRate(reading.UploadBytesPerSecond);
-            StatusText.Text = $"Last sampled {reading.SampledAt:HH:mm:ss} • Refresh every 2 seconds";
-            _history.Enqueue((s.CpuUsage, s.TotalMemoryGb > 0 ? s.MemoryUsage : null));
-            if (_history.Count > 30) _history.Dequeue();
-            CpuLine.Points = Points(_history.Select(x => (double?)x.Cpu));
-            // Do not draw an uninterrupted memory line through unavailable samples.
-            RamLine.Points = Points(_history.Reverse().TakeWhile(x => x.Ram.HasValue).Reverse().Select(x => x.Ram));
-            DriveList.ItemsSource = reading.Drives;
-            DriveStatus.Text = reading.Drives.Count == 0 ? "No accessible fixed local volumes." : "";
-            UpdateProcesses();
-            ExportButton.IsEnabled = true;
+            ApplyReading(reading);
         }
         catch
         {
@@ -66,6 +49,31 @@ public partial class PerformancePage : UserControl
             RamLine.Points = new PointCollection();
         }
         finally { _busy = false; }
+    }
+
+    // Same rendering path used by live telemetry and the Windows regression test.
+    internal void ApplyReading(PerformanceReading reading)
+    {
+        _latest = reading;
+        var s = reading.System;
+        CpuText.Text = $"{s.CpuUsage:0}%";
+        CpuDetail.Text = $"{s.ProcessorCount} logical processors";
+        RamText.Text = s.TotalMemoryGb > 0 ? $"{s.MemoryUsage:0}%" : "—";
+        RamDetail.Text = s.TotalMemoryGb > 0 ? $"{s.FreeMemoryGb:0.0} GB available of {s.TotalMemoryGb:0.0} GB" : "Memory reading unavailable";
+        PowerText.Text = reading.PowerStatus;
+        UptimeText.Text = $"Uptime: {s.Uptime}";
+        DownloadText.Text = PerformanceMonitorService.FormatRate(reading.DownloadBytesPerSecond);
+        UploadText.Text = PerformanceMonitorService.FormatRate(reading.UploadBytesPerSecond);
+        StatusText.Text = $"Last sampled {reading.SampledAt:HH:mm:ss} • Refresh every 2 seconds";
+        _history.Enqueue((s.CpuUsage, s.TotalMemoryGb > 0 ? s.MemoryUsage : null));
+        if (_history.Count > 30) _history.Dequeue();
+        CpuLine.Points = Points(_history.Select(x => (double?)x.Cpu));
+        // Do not draw an uninterrupted memory line through unavailable samples.
+        RamLine.Points = Points(_history.Reverse().TakeWhile(x => x.Ram.HasValue).Reverse().Select(x => x.Ram));
+        DriveList.ItemsSource = reading.Drives;
+        DriveStatus.Text = reading.Drives.Count == 0 ? "No accessible fixed local volumes." : "";
+        UpdateProcesses();
+        ExportButton.IsEnabled = true;
     }
 
     private static PointCollection Points(IEnumerable<double?> samples)

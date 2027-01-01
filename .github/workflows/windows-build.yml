@@ -51,3 +51,42 @@ jobs:
         with:
           name: HarmanPCTools-win-x64
           path: dist/publish/HarmanPCTools.exe
+
+
+      - name: Build Windows installer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          [xml]$project = Get-Content 'HarmanPCTools/HarmanPCTools.csproj'
+          $version = $project.Project.PropertyGroup.Version
+          & $iscc "/DMyAppVersion=$version" "installer\HarmanPCTools.iss"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+          if (-not (Test-Path "dist/installer/HarmanPCTools-Setup-$version.exe")) { throw 'Installer not generated' }
+
+      - name: Smoke test installer and uninstaller
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item 'dist/installer/HarmanPCTools-Setup-*.exe'
+          $installDir = Join-Path $env:RUNNER_TEMP 'HarmanPCTools-InstallerTest'
+          $proc = Start-Process -FilePath $setup.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=$installDir",'/TASKS=""') -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer failed: $($proc.ExitCode)" }
+          $exe = Join-Path $installDir 'HarmanPCTools.exe'
+          if (-not (Test-Path $exe)) { throw 'Installed executable missing' }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash 'dist/publish/HarmanPCTools.exe').Hash) { throw 'Installed executable mismatch' }
+          if (-not (Test-Path (Join-Path $installDir 'unins000.exe'))) { throw 'Uninstaller missing' }
+          Write-Host 'PASS installed executable matches portable binary'
+          $p = Start-Process -FilePath (Join-Path $installDir 'unins000.exe') -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'Uninstallation failed' }
+          Write-Host 'PASS uninstall removed installed executable'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HarmanPCTools-Windows-Installer
+          path: dist/installer/HarmanPCTools-Setup-*.exe
+          if-no-files-found: error

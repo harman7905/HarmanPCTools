@@ -5,11 +5,11 @@
 > A Windows PC Toolkit — Designed by Harman
 > **Latest public release:** v2.1.0
 >
-> **Development preview:** v3.0.0 Titanium Edition (not yet released)
+> **Development preview:** v3.0.1 Titanium Edition (not yet released)
 
 A practical Windows desktop toolkit for gaming, system management, cleanup, organization, diagnostics, startup visibility, customization, and everyday PC utilities.
 
-## Titanium Edition development preview (v3.0.0)
+## Titanium Edition development preview (v3.0.1)
 
 - Redesigned dark Titanium shell, modern navigation glyphs, more compact sidebar, refined Home dashboard and sixth theme. Existing saved themes remain unchanged; choose Titanium under Customize.
 - Performance Center: live CPU and memory history, receive/send rates, sortable top 10 processes, battery/power status, uptime and fixed-drive capacity.
@@ -28,6 +28,12 @@ A practical Windows desktop toolkit for gaming, system management, cleanup, orga
 - **Benchmark Lab:** short single-worker CPU hashing and in-memory buffer copy tests, measured throughput and current-session history. Not a disk test or FPS benchmark.
 - **Widget:** optional desktop CPU/RAM monitor and session-only tray icon. Closing the widget stops sampling. Click the tray icon to open it again; closing the main toolkit removes the icon.
 - **Cleanup safeguards:** default local user temp folder only, eligible files older than 24 hours, no linked/offline/system paths or directory deletion; explicitly requests recycle bin via Windows. The downloads organizer skips links.
+
+### Install the development preview
+
+Download the **HarmanPCTools-Windows-Installer** ZIP artifact from the latest successful Windows Build run on the Titanium pull request, extract it and run `HarmanPCTools-Setup-3.0.1.exe`. The existing per-user installer identity is retained so it upgrades the previous installation, preserves the local profile, and creates the Start menu entry/uninstaller. The portable artifact is separate. The installer is unsigned like the previous release; verify the GitHub source and artifact before running it.
+
+The new Titanium theme can be applied immediately with the header button (other saved themes remain selectable). The command center has live CPU history, CPU/RAM/storage rings, a device summary and redesigned navigation. Performance storage bars display one-way read-only data; the regression suite realizes populated data templates and exercises live navigation.
 
 ### Validate the preview on Windows
 

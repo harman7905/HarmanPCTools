@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using HarmanPCTools.Models;
 using System.Windows.Threading;
 using HarmanPCTools.Services;
 
@@ -12,6 +14,7 @@ public partial class HomePage : UserControl
     private readonly SystemMetricsService _metrics = new();
     private readonly DispatcherTimer _timer;
     private bool _sampling;
+    private readonly Queue<double> _cpuHistory = new();
 
     public HomePage()
     {
@@ -40,29 +43,7 @@ public partial class HomePage : UserControl
             var s = await Task.Run(_metrics.GetSnapshot);
             if (!IsLoaded) return;
 
-            CpuText.Text = $"{s.CpuUsage:0}%";
-            MemoryText.Text = $"{s.MemoryUsage:0}%";
-            StorageText.Text = $"{s.StorageUsage:0}%";
-            FreeRamText.Text = $"{s.FreeMemoryGb:0.0} GB";
-
-            RamDetail.Text = $"of {s.TotalMemoryGb:0.0} GB available";
-            CpuBar.Value = s.CpuUsage;
-            MemoryBar.Value = s.MemoryUsage;
-            StorageBar.Value = s.StorageUsage;
-
-            MachineText.Text = s.MachineName;
-            WindowsText.Text = s.WindowsVersion;
-            UptimeText.Text = s.Uptime;
-            NetworkText.Text = s.NetworkAvailable ? "Connected" : "Offline";
-            GpuText.Text = s.GpuName;
-            DriveText.Text = $"{s.DriveFreeGb:0.0} GB free / {s.DriveTotalGb:0.0} GB";
-
-            bool unavailable = s.TotalMemoryGb <= 0 || s.DriveTotalGb <= 0;
-            bool stressed = s.CpuUsage >= 90 || s.MemoryUsage >= 92 || s.StorageUsage >= 95;
-            HealthText.Text = unavailable ? "●  PARTIAL METRICS" : stressed ? "●  HIGH UTILIZATION" : "●  UTILIZATION NORMAL";
-            HealthText.Foreground = stressed || unavailable
-                ? (System.Windows.Media.Brush)Application.Current.Resources["WarningBrush"]
-                : (System.Windows.Media.Brush)Application.Current.Resources["SuccessBrush"];
+            ApplySnapshot(s);
         }
         catch
         {
@@ -72,9 +53,43 @@ public partial class HomePage : UserControl
             StorageText.Text = "N/A";
             FreeRamText.Text = "N/A";
             NetworkText.Text = "Unavailable";
-            HealthText.Text = "●  STATUS UNAVAILABLE";
+            HealthText.Text = "●  Status unavailable";
+            CpuBar.Value = MemoryBar.Value = StorageBar.Value = double.NaN;
+            HomeCpuTrend.Points = new PointCollection();
+            _cpuHistory.Clear();
+            TrendStatus.Text = "Processor sample unavailable";
         }
         finally { _sampling = false; }
+    }
+
+    internal void ApplySnapshot(SystemSnapshot s)
+    {
+        CpuText.Text = $"{s.CpuUsage:0}%";
+        MemoryText.Text = s.TotalMemoryGb > 0 ? $"{s.MemoryUsage:0}%" : "—";
+        StorageText.Text = s.DriveTotalGb > 0 ? $"{s.StorageUsage:0}%" : "—";
+        FreeRamText.Text = s.TotalMemoryGb > 0 ? $"{s.FreeMemoryGb:0.0} GB free" : "Unavailable";
+        RamDetail.Text = s.TotalMemoryGb > 0 ? $"of {s.TotalMemoryGb:0.0} GB" : "";
+        CpuBar.Value = s.CpuUsage;
+        MemoryBar.Value = s.TotalMemoryGb > 0 ? s.MemoryUsage : double.NaN;
+        StorageBar.Value = s.DriveTotalGb > 0 ? s.StorageUsage : double.NaN;
+        MachineText.Text = s.MachineName;
+        WindowsText.Text = s.WindowsVersion;
+        UptimeText.Text = s.Uptime;
+        NetworkText.Text = s.NetworkAvailable ? "Connected" : "Offline";
+        GpuText.Text = s.GpuName;
+        DriveText.Text = s.DriveTotalGb > 0 ? $"{s.DriveFreeGb:0.0} GB free of {s.DriveTotalGb:0.0} GB" : "Capacity unavailable";
+        bool unavailable = s.TotalMemoryGb <= 0 || s.DriveTotalGb <= 0;
+        bool stressed = s.CpuUsage >= 90 || s.MemoryUsage >= 92 || s.StorageUsage >= 95;
+        HealthText.Text = unavailable ? "●  Partial metrics" : stressed ? "●  High utilization" : "●  Normal utilization";
+        HealthText.SetResourceReference(TextBlock.ForegroundProperty, stressed || unavailable ? "WarningBrush" : "SuccessBrush");
+        _cpuHistory.Enqueue(s.CpuUsage);
+        if (_cpuHistory.Count > 30) _cpuHistory.Dequeue();
+        var points = new PointCollection();
+        int i = 0;
+        foreach (double cpu in _cpuHistory)
+            points.Add(new Point(599 - (_cpuHistory.Count - 1 - i++) * (598d / 29), 98 - Math.Clamp(cpu, 0, 100) * 0.96));
+        HomeCpuTrend.Points = points;
+        TrendStatus.Text = $"{s.ProcessorCount} logical processors • {s.CpuUsage:0}% current usage";
     }
 
     private static string GetGreeting()
@@ -82,9 +97,9 @@ public partial class HomePage : UserControl
         int hour = DateTime.Now.Hour;
         return hour switch
         {
-            < 12 => "GOOD MORNING 👋",
-            < 18 => "GOOD AFTERNOON 👋",
-            _ => "GOOD EVENING 👋"
+            < 12 => "Good morning",
+            < 18 => "Good afternoon",
+            _ => "Good evening"
         };
     }
 

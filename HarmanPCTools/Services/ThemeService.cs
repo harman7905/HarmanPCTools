@@ -21,10 +21,10 @@ public static class ThemeService
         {
             new ThemeDefinition(
                 "Titanium",
-                "#080B12", "#0D111B", "#131B29", "#0D1521", "#263346",
-                "#F2F6FD", "#A6B4C9", "#80B5FF", "#1A2F4C",
-                "#182334", "#1B293C", "#24354A", "#A0CAFF",
-                "#6EE7B7", "#FACC75", "#FCA5A5"),
+                "#101417", "#13181B", "#1B2327", "#151C20", "#344247",
+                "#F0F6F5", "#B0C1C1", "#8CEBD6", "#233D3D",
+                "#263538", "#293C40", "#314448", "#B9F8E9",
+                "#80E5BB", "#F5C777", "#FCA5A5"),
 
             new ThemeDefinition(
                 "Harman Blue",

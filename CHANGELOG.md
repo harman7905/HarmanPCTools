@@ -1,3 +1,11 @@
+# v3.0.1 (Titanium development preview)
+
+- Fix Performance tab crash caused by the read-only drive utilization binding.
+- Exercise live main window navigation, populated Performance page and actual WPF layout in Windows CI.
+- Redesign the entire shell and command center: live processor graph, circular meters, new palette and controls.
+- Build and smoke-test the Inno Setup installer separately from the portable executable. Retain prior installer identity and settings.
+- Keep v2.1.0 as the public release until the preview is verified on a physical Windows PC.
+
 # Changelog
 
 ## v3.0.0 — Titanium Edition (development preview)

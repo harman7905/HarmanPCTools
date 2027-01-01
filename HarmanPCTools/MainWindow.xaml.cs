@@ -11,9 +11,13 @@ public partial class MainWindow : Window
     private Button? _activeButton;
     private PerformanceWidget? _widget;
     private TrayIconService? _tray;
+    private readonly bool _rememberNavigation;
 
-    public MainWindow()
+    public MainWindow() : this(true) { }
+
+    internal MainWindow(bool rememberNavigation)
     {
+        _rememberNavigation = rememberNavigation;
         InitializeComponent();
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         Closing += (_, e) =>
@@ -25,7 +29,7 @@ public partial class MainWindow : Window
             if (!e.Cancel) _tray?.Disable();
         };
         Closed += (_, _) => { _widget?.Close(); _tray?.Dispose(); };
-        var startPage = AppSettingsService.Current.OpenLastPageOnStartup
+        var startPage = rememberNavigation && AppSettingsService.Current.OpenLastPageOnStartup
             ? AppSettingsService.Current.LastOpenedPage
             : "Home";
         var button = FindNavButton(startPage);
@@ -48,12 +52,10 @@ public partial class MainWindow : Window
     {
         button ??= FindNavButton(tag);
         if (button is null) { tag = "Home"; button = HomeNav; }
-        SetActive(button);
-        PageNameText.Text = tag switch { "Home" => "Overview", "GameProfiles" => "Game Profiles", "StorageLab" => "Storage Lab", "Apps" => "App Inventory", _ => tag };
-
-        AppSettingsService.SetLastOpenedPage(tag);
-
-        PageHost.Content = tag switch
+        UserControl next;
+        try
+        {
+            next = tag switch
         {
             "Home" => new HomePage(),
             "Performance" => new PerformancePage(),
@@ -73,7 +75,18 @@ public partial class MainWindow : Window
             "Settings" => new SettingsPage(),
             "About" => new AboutPage(),
             _ => new HomePage()
-        };
+            };
+        }
+        catch (Exception ex) when (ex is System.Windows.Markup.XamlParseException or InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            // Keep the current page and allow the user to retry; do not persist failed navigation.
+            MessageBox.Show("This page could not be opened. Try again or return to Overview.", "Harman PC Toolkit", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        PageHost.Content = next;
+        SetActive(button);
+        PageNameText.Text = tag switch { "Home" => "Overview", "GameProfiles" => "Game Profiles", "StorageLab" => "Storage Lab", "Apps" => "App Inventory", _ => tag };
+        if (_rememberNavigation) AppSettingsService.SetLastOpenedPage(tag);
     }
 
     private Button? FindNavButton(string tag) => tag switch
@@ -115,6 +128,8 @@ public partial class MainWindow : Window
         if (search.ShowDialog() == true && search.SelectedPage is { } page)
             NavigateTo(page);
     }
+
+    private void Titanium_Click(object sender, RoutedEventArgs e) => ThemeService.ApplyTheme(ThemeService.Themes[0]);
 
     private void Widget_Click(object sender, RoutedEventArgs e) => ShowPerformanceWidget();
 

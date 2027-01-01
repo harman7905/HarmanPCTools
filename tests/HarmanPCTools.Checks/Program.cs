@@ -2,6 +2,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using HarmanPCTools.Controls;
+using System.Diagnostics;
 using System.IO;
 using HarmanPCTools;
 using HarmanPCTools.Models;
@@ -28,6 +31,45 @@ internal static class Program
         bitmap.Render(surface);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+        Console.WriteLine($"Rendered {Path.GetFileName(path)}");
+    }
+
+    private static void Pump(TimeSpan duration)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = duration };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    private static bool Until(Func<bool> condition, int milliseconds)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition() && watch.ElapsedMilliseconds < milliseconds) Pump(TimeSpan.FromMilliseconds(100));
+        return condition();
+    }
+
+    private static T? Descendant<T>(DependencyObject? root) where T : DependencyObject
+    {
+        if (root is null) return null;
+        if (root is T found) return found;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            if (Descendant<T>(VisualTreeHelper.GetChild(root, i)) is T child) return child;
+        return null;
+    }
+
+    private static void Capture(FrameworkElement surface, string path)
+    {
+        surface.UpdateLayout();
+        int width = Math.Max(1, (int)Math.Ceiling(surface.ActualWidth));
+        int height = Math.Max(1, (int)Math.Ceiling(surface.ActualHeight));
+        var image = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        image.Render(surface);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
         using var stream = File.Create(path);
         encoder.Save(stream);
         Console.WriteLine($"Rendered {Path.GetFileName(path)}");
@@ -90,7 +132,7 @@ internal static class Program
         Check(InstalledAppsService.Filter(apps,"",true)[0].Name == "Game", "Application size sort");
         var bench = BenchmarkService.Run(CancellationToken.None, duration: TimeSpan.FromMilliseconds(60));
         Check(bench.HashMiBPerSecond > 0 && bench.CopyMiBPerSecond > 0, "Bounded actual benchmark smoke");
-        var app = new Application();
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri("pack://application:,,,/HarmanPCTools;component/Styles.xaml", UriKind.Absolute) });
         ThemeService.ApplyTheme(ThemeService.Themes[0], save: false);
@@ -113,9 +155,52 @@ internal static class Program
         Check(profiles.FindName("ProfilesList") is not null, "Profiles XAML loads");
         Check(benchmark.FindName("History") is not null, "Benchmark XAML loads");
         Check(widget.FindName("CpuBar") is not null, "Desktop widget XAML loads");
+        // Realize populated templates; a constructor-only check missed the original crash.
+        performance.ApplyReading(reading);
+        Render(performance, Path.Combine(temp = Directory.CreateTempSubdirectory("harman-render-").FullName, "populated-performance.png"));
+        var driveItems = (ItemsControl)performance.FindName("DriveList");
+        Check(Descendant<ProgressBar>(driveItems.ItemContainerGenerator.ContainerFromIndex(0))?.Value == 75,
+            "Populated drive utilization template renders read-only value");
+        var processItems = (ItemsControl)performance.FindName("ProcessList");
+        Check(processItems.Items.Count == 1, "Populated process template renders");
+        Directory.Delete(temp, true);
+
+        // Open the actual main window, enter Performance, wait for real samples,
+        // pause/resume, and navigate away. Fail on a dispatcher exception or a closed window.
+        var main = new MainWindow(false) { Width = 1360, Height = 900 };
+        app.MainWindow = main;
+        main.Show();
+        main.NavigateTo("Performance");
+        var live = (PerformancePage)((ContentControl)main.FindName("PageHost")).Content;
+        Check(Until(() => live.SampleCount >= 2, 12000) && main.IsVisible, "Live Performance navigation and consecutive samples");
+        ((Button)live.FindName("PauseButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(!live.SamplingActive, "Performance pause stops timer");
+        ((Button)live.FindName("PauseButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(live.SamplingActive && Until(() => live.SampleCount >= 1, 8000), "Performance resumes sampling");
+        main.NavigateTo("Home");
+        Check(Until(() => !live.SamplingActive, 2000) && main.IsVisible, "Leaving Performance stops timer and app stays open");
+        main.NavigateTo("Performance");
+        var reopened = (PerformancePage)((ContentControl)main.FindName("PageHost")).Content;
+        Check(Until(() => reopened.SampleCount >= 1, 8000) && main.IsVisible, "Performance reopens without crashing");
+        main.NavigateTo("Home");
+        var dashboard = (HomePage)((ContentControl)main.FindName("PageHost")).Content;
+        Check(dashboard.FindName("CpuBar") is MetricRing, "New dashboard circular meters load");
         if (args.Length == 2 && args[0] == "--screenshots")
         {
             Directory.CreateDirectory(args[1]);
+            // Synthetic dashboard data; no machine identifiers captured.
+            var preview = system with { MachineName = "WORKSTATION", WindowsVersion = "Windows 11", GpuName = "NVIDIA RTX — example adapter" };
+            foreach (int cpu in new[] { 16,23,15,21,24,38,48,29,27,44,35,32,52,44,31,25,24,36,52,44,29,22,35,22,23,33,37,29,31,23 })
+                dashboard.ApplySnapshot(preview with { CpuUsage = cpu });
+            ((TextBlock)dashboard.FindName("TrendStatus")).Text = "Design preview • synthetic readings";
+            Capture((FrameworkElement)main.FindName("ShellRoot"), Path.Combine(args[1], "titanium-dashboard.png"));
+            // Use an offscreen Performance view with populated fixtures.
+            var sample = reading with { System = preview, Processes = [new("Example application", 889, 18, 240),new("Example service", 90, 3, 128)] };
+            var previewPerformance = new PerformancePage();
+            for (int i = 0; i < 12; i++) previewPerformance.ApplyReading(sample with { System = preview with { CpuUsage = 12 + (i * 13 % 55), MemoryUsage = 46 + i % 6 } });
+            ((TextBlock)previewPerformance.FindName("StatusText")).Text = "Design preview • synthetic readings";
+            Render(previewPerformance, Path.Combine(args[1], "performance-preview.png"));
+
             // Preview fixtures are exclusively synthetic and explicitly identified.
             ((TextBlock)hardware.FindName("GpuStatus")).Text = "Design preview • synthetic sensor values";
             ((ItemsControl)hardware.FindName("GpuList")).ItemsSource = new[] {gpu with { Name = "NVIDIA RTX — example adapter" }};
@@ -133,6 +218,7 @@ internal static class Program
             Render(storage, Path.Combine(args[1], "storage-preview.png"));
             Render(benchmark, Path.Combine(args[1], "benchmark-preview.png"));
         }
+        main.Close();
         widget.Close();
         var monitor = new PerformanceMonitorService();
         var sample = monitor.Sample();
