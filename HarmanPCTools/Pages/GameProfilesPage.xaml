@@ -1,0 +1,45 @@
+<UserControl x:Class="HarmanPCTools.Pages.GameProfilesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24">
+            <TextBlock Text="Gaming profiles" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Build a personalized launcher, start a timed session, and optionally show the desktop telemetry widget." Style="{StaticResource ModernBody}" Margin="0,6,0,18"/>
+            <Border Style="{StaticResource ModernCard}" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="Current session" Style="{StaticResource ModernCardTitle}"/>
+                    <TextBlock x:Name="ActiveName" Text="No active session" Style="{StaticResource ModernBody}" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="TimerText" Text="00:00:00" Foreground="{DynamicResource AccentBrush}" FontSize="37" FontWeight="Bold" Margin="0,8,0,12"/>
+                    <Button x:Name="StopButton" Content="End and save session" IsEnabled="False" Style="{StaticResource SecondaryButton}" Click="Stop_Click" HorizontalAlignment="Left"/>
+                    <TextBlock Text="Session timing is manual. Ending a session does not close the game or change Windows settings." Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <TextBlock Text="Create or edit a profile" Style="{StaticResource ModernCardTitle}"/>
+                    <TextBlock Text="Game name" Style="{StaticResource InfoLabel}" Margin="0,12,0,5"/>
+                    <TextBox x:Name="NameText" MaxLength="80" Style="{StaticResource TitaniumInput}" AutomationProperties.Name="Game name"/>
+                    <TextBlock Text="Game executable" Style="{StaticResource InfoLabel}" Margin="0,12,0,5"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Browse..." Click="Browse_Click" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
+                        <TextBox x:Name="PathText" IsReadOnly="True" Style="{StaticResource TitaniumInput}" AutomationProperties.Name="Executable path"/>
+                    </DockPanel>
+                    <CheckBox x:Name="WidgetCheck" Content="Open performance widget on launch" Style="{StaticResource CheckBoxModern}" Margin="0,12,0,8"/>
+                    <StackPanel Orientation="Horizontal"><Button Content="Save profile" Style="{StaticResource PrimaryButton}" Click="Save_Click" Margin="0,0,8,0"/><Button Content="New profile" Style="{StaticResource SecondaryButton}" Click="New_Click"/></StackPanel>
+                    <TextBlock x:Name="ProfileStatus" Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel><TextBlock Text="Saved profiles" Style="{StaticResource ModernCardTitle}" Margin="0,0,0,10"/>
+                    <ListBox x:Name="ProfilesList" Height="240" Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8,5"><TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="{Binding Playtime, StringFormat='Tracked playtime: {0}'}"/><TextBlock Text="{Binding Sessions, StringFormat='Completed sessions: {0}'}" FontSize="11"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="Launch selected" Style="{StaticResource PrimaryButton}" Click="Launch_Click" Margin="0,0,8,8"/>
+                        <Button Content="Edit selected" Style="{StaticResource SecondaryButton}" Click="Edit_Click" Margin="0,0,8,8"/>
+                        <Button Content="Remove profile" Style="{StaticResource SecondaryButton}" Click="Remove_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                    <TextBlock Text="Profiles and playtime stay on this PC. Only the chosen local executable launches; no overclock, process killing, command arguments or performance claims." Style="{StaticResource ModernBody}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

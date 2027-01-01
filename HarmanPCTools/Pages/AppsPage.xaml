@@ -1,0 +1,27 @@
+<UserControl x:Class="HarmanPCTools.Pages.AppsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Application inventory" Style="{StaticResource PageTitle}"/><TextBlock Text="Search registered desktop apps, versions and publishers. No uninstall commands are executed." Style="{StaticResource ModernBody}" Margin="0,6,0,0"/></StackPanel>
+            <Button Grid.Column="1" x:Name="RefreshButton" Content="Refresh" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource SecondaryButton}" Click="Refresh_Click"/>
+        </Grid>
+        <Border Grid.Row="1" Style="{StaticResource ModernCard}" Padding="12">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchText" Style="{StaticResource TitaniumInput}" AutomationProperties.Name="Search software" TextChanged="Search_Changed" ToolTip="Search name, version or publisher" VerticalContentAlignment="Center"/>
+                <CheckBox Grid.Column="1" x:Name="SizeCheck" Content="Largest first" Foreground="{DynamicResource TextBrush}" Margin="16,0" VerticalAlignment="Center" Checked="Sort_Changed" Unchecked="Sort_Changed"/>
+                <Button Grid.Column="2" Content="Windows installed apps" Style="{StaticResource PrimaryButton}" Click="Manage_Click"/>
+            </Grid>
+        </Border>
+        <DataGrid Grid.Row="2" x:Name="AppGrid" Style="{StaticResource TitaniumDataGrid}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="APPLICATION" Binding="{Binding Name, Mode=OneWay}" Width="2*"/>
+                <DataGridTextColumn Header="PUBLISHER" Binding="{Binding Publisher, Mode=OneWay}" Width="1.35*"/>
+                <DataGridTextColumn Header="VERSION" Binding="{Binding Version, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="SCOPE" Binding="{Binding Scope, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="EST. SIZE" Binding="{Binding Size, Mode=OneWay}" SortMemberPath="EstimatedBytes" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppStatus" Style="{StaticResource ModernBody}"/><TextBlock Text="Registry inventory is incomplete for Microsoft Store apps; estimated sizes are vendor-reported, not measured disk usage." Style="{StaticResource ModernBody}" Margin="0,5,0,0"/></StackPanel>
+    </Grid>
+</UserControl>

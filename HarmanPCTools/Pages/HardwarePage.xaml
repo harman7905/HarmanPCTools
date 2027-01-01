@@ -1,0 +1,51 @@
+<UserControl x:Class="HarmanPCTools.Pages.HardwarePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24">
+            <Grid Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Hardware studio" Style="{StaticResource PageTitle}"/><TextBlock Text="Discover your components and read supported GPU sensors directly from the local driver." Style="{StaticResource ModernBody}" Margin="0,6,0,0"/></StackPanel>
+                <Button Grid.Column="1" x:Name="InventoryButton" Content="Refresh inventory" Click="Inventory_Click" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Graphics telemetry" Style="{StaticResource ModernCardTitle}"/><TextBlock Text="Optional NVIDIA driver sensors" Style="{StaticResource ModernBody}" Margin="0,5,0,0"/></StackPanel>
+                        <Button x:Name="GpuButton" Grid.Column="1" Content="Read sensors" Style="{StaticResource PrimaryButton}" Click="Gpu_Click"/>
+                    </Grid>
+                    <CheckBox x:Name="LiveCheck" Content="Refresh every 5 seconds while on this page (may wake discrete GPU)" Style="{StaticResource CheckBoxModern}" Margin="0,13,0,4" Checked="Live_Changed" Unchecked="Live_Changed"/>
+                    <TextBlock x:Name="GpuStatus" Text="Click Read sensors to query your GPU." Style="{StaticResource ModernBody}" Margin="0,8,0,8"/>
+                    <ItemsControl x:Name="GpuList"><ItemsControl.ItemTemplate><DataTemplate>
+                        <Border Background="{DynamicResource Panel2Brush}" CornerRadius="12" Padding="16" Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource ModernValue}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Driver, StringFormat='Driver {0}'}" Style="{StaticResource ModernBody}" Margin="0,3,0,10"/>
+                                <UniformGrid Columns="3">
+                                    <StackPanel Margin="0,0,12,0"><TextBlock Text="GPU LOAD" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Utilization}" Style="{StaticResource MetricValue}"/><ProgressBar Maximum="100" Value="{Binding UsageBar, Mode=OneWay}" Style="{StaticResource MetricBar}"/></StackPanel>
+                                    <StackPanel Margin="0,0,12,0"><TextBlock Text="GPU TEMPERATURE" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Temperature}" Style="{StaticResource ModernValue}" Margin="0,9,0,8"/></StackPanel>
+                                    <StackPanel><TextBlock Text="VRAM" Style="{StaticResource MetricTitle}"/><TextBlock Text="{Binding Memory}" Style="{StaticResource ModernValue}" Margin="0,9,0,8"/><ProgressBar Maximum="100" Value="{Binding MemoryBar, Mode=OneWay}" Style="{StaticResource MetricBar}"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                    <TextBlock Text="Actual sensors require compatible NVIDIA drivers. Unsupported temperature, memory or utilization fields are shown as unavailable; no FPS or CPU-temperature estimates." Style="{StaticResource ModernBody}" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <TextBlock Text="Component inventory" Style="{StaticResource ModernCardTitle}"/>
+                    <TextBlock x:Name="InventoryStatus" Text="Inventory will load when opened." Style="{StaticResource ModernBody}" Margin="0,5,0,12"/>
+                    <ItemsControl x:Name="InventoryList">
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource InfoLabel}"/>
+                                    <TextBlock Text="{Binding Value}" Grid.Column="1" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Information comes from Windows CIM providers. Firmware-reported values can be incomplete. No serial numbers, network identifiers or user names are collected." Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

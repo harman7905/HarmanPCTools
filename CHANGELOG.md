@@ -1,5 +1,24 @@
 # Changelog
 
+## v3.0.1 — Titanium Edition
+
+- Fix Performance tab crash caused by the read-only drive utilization binding.
+- Exercise live main window navigation, populated Performance page and actual WPF layout in Windows CI.
+- Redesign the entire shell and command center: live processor graph, circular meters, new palette and controls.
+- Build and smoke-test the Inno Setup installer separately from the portable executable. Retain prior installer identity and settings.
+- Windows CI verification completed; physical-device verification and publisher signing remain outstanding.
+
+## v3.0.0 — Titanium Edition (development preview)
+
+- New native Titanium shell, Home dashboard and search (Ctrl+K).
+- Added live performance analysis, process ranking, adapter throughput, power and fixed-volume capacity.
+- Added pause/resume and local report export; retained existing tools and preferences.
+- Added Windows verification checks and documented manual smoke tests.
+- Expanded with hardware inventory and optional NVIDIA telemetry, read-only storage and duplicate analysis, installed-app search, gaming profiles, benchmark lab, optional desktop widget and session-only tray icon.
+- Hardened cleanup to older eligible files with Windows recycling and excluded links from folder operations.
+- Expanded automated Windows checks and CI-generated UI previews using synthetic data.
+- This development preview was superseded by v3.0.1.
+
 ## v2.1.0 — UI Refresh & Rebrand
 
 - Rebranded the user-facing product as **Harman PC Toolkit**.

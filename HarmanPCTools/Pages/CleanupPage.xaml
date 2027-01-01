@@ -7,7 +7,7 @@
             <Grid Margin="0,0,0,22">
                 <StackPanel>
                     <TextBlock Text="Cleanup Center" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="Remove safe temporary data and open Windows storage tools when deeper cleanup is needed." Style="{StaticResource PageSubtitle}"/>
+                    <TextBlock Text="Review older temporary files and use Windows storage settings for deeper cleanup." Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
             </Grid>
 
@@ -15,12 +15,12 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource ModernCard}" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="USER TEMPORARY FILES" Style="{StaticResource ModernCardEyebrow}"/>
+                        <TextBlock Text="TEMP FILES OLDER THAN 24 HOURS" Style="{StaticResource ModernCardEyebrow}"/>
                         <TextBlock x:Name="TempSizeText" Text="Calculating..." Foreground="{DynamicResource TextBrush}" FontSize="31" FontWeight="Bold"/>
                         <TextBlock x:Name="TempPathText" Style="{StaticResource ModernBody}" Margin="0,4,0,16"/>
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="⟳  Scan" Style="{StaticResource SecondaryButton}" Click="Scan_Click" Margin="0,0,8,0"/>
-                            <Button Content="♻  Clean" Style="{StaticResource PrimaryButton}" Click="Clean_Click"/>
+                            <Button x:Name="ScanButton" Content="⟳  Scan" Style="{StaticResource SecondaryButton}" Click="Scan_Click" Margin="0,0,8,0"/>
+                            <Button x:Name="CleanButton" IsEnabled="False" Content="♻  Recycle" Style="{StaticResource PrimaryButton}" Click="Clean_Click"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -46,7 +46,7 @@
                     </Border>
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Safe by design" Style="{StaticResource ModernCardTitle}"/>
-                        <TextBlock Text="This page only deletes items from the current user's temporary folder. Files in use or protected are skipped. System-level cleanup remains under Windows' own tools." Style="{StaticResource ModernBody}" Margin="0,5,0,0"/>
+                        <TextBlock Text="The toolkit requests the Recycle Bin for eligible files under the standard user temp folder. Recent files, links and system files are excluded; folders are not deleted. Windows storage tools handle system cleanup." Style="{StaticResource ModernBody}" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Grid>
             </Border>

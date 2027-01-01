@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -25,6 +28,16 @@ jobs:
       - name: Build
         run: dotnet build HarmanPCTools.sln --configuration Release --no-restore
 
+      - name: Run Windows validation checks
+        run: dotnet run --project tests/HarmanPCTools.Checks --configuration Release --no-build -- --screenshots dist/previews
+
+      - name: Upload UI previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: Titanium-design-previews
+          path: dist/previews/*.png
+          if-no-files-found: error
+
       - name: Publish
         run: >
           dotnet publish
@@ -41,3 +54,130 @@ jobs:
         with:
           name: HarmanPCTools-win-x64
           path: dist/publish/HarmanPCTools.exe
+
+
+      - name: Build Windows installer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          [xml]$project = Get-Content 'HarmanPCTools/HarmanPCTools.csproj'
+          $version = $project.Project.PropertyGroup.Version
+          & $iscc "/DMyAppVersion=$version" "installer\HarmanPCTools.iss"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+          if (-not (Test-Path "dist/installer/HarmanPCTools-Setup-$version.exe")) { throw 'Installer not generated' }
+
+      - name: Smoke test installer and uninstaller
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item 'dist/installer/HarmanPCTools-Setup-*.exe'
+          $installDir = Join-Path $env:RUNNER_TEMP 'HarmanPCTools-InstallerTest'
+          $proc = Start-Process -FilePath $setup.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=$installDir",'/TASKS=""') -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer failed: $($proc.ExitCode)" }
+          $exe = Join-Path $installDir 'HarmanPCTools.exe'
+          if (-not (Test-Path $exe)) { throw 'Installed executable missing' }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash 'dist/publish/HarmanPCTools.exe').Hash) { throw 'Installed executable mismatch' }
+          if (-not (Test-Path (Join-Path $installDir 'unins000.exe'))) { throw 'Uninstaller missing' }
+          Write-Host 'PASS installed executable matches portable binary'
+          $p = Start-Process -FilePath (Join-Path $installDir 'unins000.exe') -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'Uninstallation failed' }
+          Write-Host 'PASS uninstall removed installed executable'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HarmanPCTools-Windows-Installer
+          path: dist/installer/HarmanPCTools-Setup-*.exe
+          if-no-files-found: error
+
+
+  publish-release:
+    name: Publish explicitly requested release
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: official-windows-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release request
+        id: release
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- .github/release-request.json; then
+            echo 'No new release requested.'
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            result=$?
+            if [ "$result" -ne 1 ]; then exit "$result"; fi
+          fi
+          python - <<'PYTHON'
+          import json, os, pathlib, re, xml.etree.ElementTree as ET
+          version = json.loads(pathlib.Path('.github/release-request.json').read_text())['version']
+          if not isinstance(version, str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('Invalid release version')
+          project = ET.parse('HarmanPCTools/HarmanPCTools.csproj')
+          if project.findtext('./PropertyGroup/Version') != version:
+              raise SystemExit('Requested version does not match the project')
+          if not pathlib.Path(f'.github/release-notes/v{version}.md').is_file():
+              raise SystemExit('Missing release notes')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'publish=true\nversion={version}\n')
+          PYTHON
+
+      - uses: actions/download-artifact@v4
+        if: steps.release.outputs.publish == 'true'
+        with:
+          name: HarmanPCTools-Windows-Installer
+          path: release-assets
+
+      - uses: actions/download-artifact@v4
+        if: steps.release.outputs.publish == 'true'
+        with:
+          name: HarmanPCTools-win-x64
+          path: release-assets
+
+      - name: Publish verified installer and portable executable
+        if: steps.release.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          installer="release-assets/HarmanPCTools-Setup-$VERSION.exe"
+          portable="release-assets/HarmanPCTools.exe"
+          test -s "$installer"
+          test -s "$portable"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "Refusing to replace existing tag $tag"
+            exit 1
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Refusing to replace existing release $tag"
+            exit 1
+          fi
+          sha256sum "$installer" "$portable"
+          gh release create "$tag" "$installer" "$portable"             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"             --title "Harman PC Toolkit $tag — Titanium Edition"             --notes-file ".github/release-notes/$tag.md" --draft
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets             --jq '.assets[].name' > /tmp/release-asset-names
+          grep -Fx "HarmanPCTools-Setup-$VERSION.exe" /tmp/release-asset-names
+          grep -Fx "HarmanPCTools.exe" /tmp/release-asset-names
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')" = "$tag"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
