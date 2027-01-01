@@ -33,26 +33,22 @@ try {
     Copy-Item -LiteralPath $manifestSource -Destination (Join-Path $payload 'AppxManifest.xml')
     $assetDir = Join-Path $payload 'StoreAssets'
     New-Item -ItemType Directory -Path $assetDir | Out-Null
+    # Package checked-in, correctly sized PNGs instead of enlarging the legacy 16px ICO.
     Add-Type -AssemblyName System.Drawing
-    $iconFile = (Resolve-Path 'HarmanPCTools/Assets/HarmanPCTools.ico').Path
-    $icon = [System.Drawing.Icon]::new($iconFile, 256, 256)
-    $source = $icon.ToBitmap()
-    try {
-        foreach ($asset in @(
-            @{Name='StoreLogo.png';Size=50},
-            @{Name='Square150x150Logo.png';Size=150},
-            @{Name='Square44x44Logo.png';Size=44}
-        )) {
-            $bmp = [System.Drawing.Bitmap]::new([int]$asset.Size, [int]$asset.Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            try {
-                $g.Clear([System.Drawing.Color]::Transparent)
-                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-                $g.DrawImage($source, [System.Drawing.Rectangle]::new(0,0,[int]$asset.Size,[int]$asset.Size))
-                $bmp.Save((Join-Path $assetDir $asset.Name), [System.Drawing.Imaging.ImageFormat]::Png)
-            } finally { $g.Dispose(); $bmp.Dispose() }
-        }
-    } finally { $source.Dispose(); $icon.Dispose() }
+    foreach ($asset in @(
+        @{Name='StoreLogo.png';Size=50},
+        @{Name='Square150x150Logo.png';Size=150},
+        @{Name='Square44x44Logo.png';Size=44}
+    )) {
+        $source = Join-Path 'packaging/msix/StoreAssets' $asset.Name
+        $image = [System.Drawing.Image]::FromFile((Resolve-Path -LiteralPath $source).Path)
+        try {
+            if ($image.Width -ne $asset.Size -or $image.Height -ne $asset.Size) {
+                throw "Incorrect Store asset dimensions: $($asset.Name)"
+            }
+        } finally { $image.Dispose() }
+        Copy-Item -LiteralPath $source -Destination (Join-Path $assetDir $asset.Name)
+    }
 
     # Default MakeAppx validation remains enabled.
     & $makeappx.FullName pack /d $payload /p $packagePath /o
