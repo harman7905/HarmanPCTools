@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.0.0 — Titanium Edition (development preview)
+
+- New native Titanium shell, Home dashboard and search (Ctrl+K).
+- Added live performance analysis, process ranking, adapter throughput, power and fixed-volume capacity.
+- Added pause/resume and local report export; retained existing tools and preferences.
+- Added Windows verification checks and documented manual smoke tests.
+- No release tag or installer published yet.
+
 ## v2.1.0 — UI Refresh & Rebrand
 
 - Rebranded the user-facing product as **Harman PC Toolkit**.

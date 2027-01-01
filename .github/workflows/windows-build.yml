@@ -25,6 +25,9 @@ jobs:
       - name: Build
         run: dotnet build HarmanPCTools.sln --configuration Release --no-restore
 
+      - name: Run Windows validation checks
+        run: dotnet run --project tests/HarmanPCTools.Checks --configuration Release --no-build
+
       - name: Publish
         run: >
           dotnet publish

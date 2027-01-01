@@ -39,7 +39,7 @@
                 Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="9"
+                CornerRadius="10"
                 SnapsToDevicePixels="True">
             <ContentPresenter
                 Content="{TemplateBinding Content}"
@@ -53,6 +53,10 @@
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.82"/>
@@ -84,6 +88,10 @@
                 <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.98"/>
             </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.84"/>
             </Trigger>
@@ -113,6 +121,10 @@
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="FeatureBorder" Property="Opacity" Value="0.98"/>
                 <Setter TargetName="FeatureBorder" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="FeatureBorder" Property="Opacity" Value="0.82"/>
@@ -144,8 +156,15 @@
                 <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource SecondaryHoverBrush}"/>
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.98"/>
             </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.84"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -171,8 +190,15 @@
                 <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.98"/>
             </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.86"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -184,9 +210,9 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Padding" Value="12,10"/>
         <Setter Property="Margin" Value="0,2"/>
-        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
@@ -303,7 +329,7 @@
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Foreground" Value="#061019"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Padding" Value="12,10"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -316,7 +342,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Padding" Value="12,10"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -324,7 +350,7 @@
 
     <Style x:Key="PageTitle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontSize" Value="27"/>
         <Setter Property="FontWeight" Value="Bold"/>
     </Style>
 

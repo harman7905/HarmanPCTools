@@ -1,0 +1,123 @@
+<UserControl x:Class="HarmanPCTools.Pages.PerformancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,22,24,24">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Live performance" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Read-only measurements from this PC. No data leaves your device." Style="{StaticResource ModernBody}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="PauseButton" Content="Pause" Click="Pause_Click" Style="{StaticResource SecondaryButton}" MinWidth="85" Margin="0,0,8,0"/>
+                    <Button x:Name="ExportButton" IsEnabled="False" Content="Save report" Click="Export_Click" Style="{StaticResource PrimaryButton}"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock x:Name="StatusText" Text="Collecting the first sample…" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,12,0,14" AutomationProperties.LiveSetting="Polite"/>
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource ModernCard}" Margin="0,0,8,10">
+                    <StackPanel><TextBlock Text="PROCESSOR" Style="{StaticResource MetricTitle}"/>
+                        <TextBlock x:Name="CpuText" Text="—" Style="{StaticResource MetricValue}"/>
+                        <TextBlock x:Name="CpuDetail" Style="{StaticResource ModernBody}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource ModernCard}" Margin="4,0,4,10">
+                    <StackPanel><TextBlock Text="MEMORY" Style="{StaticResource MetricTitle}"/>
+                        <TextBlock x:Name="RamText" Text="—" Style="{StaticResource MetricValue}"/>
+                        <TextBlock x:Name="RamDetail" Style="{StaticResource ModernBody}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource ModernCard}" Margin="8,0,0,10">
+                    <StackPanel><TextBlock Text="POWER" Style="{StaticResource MetricTitle}"/>
+                        <TextBlock x:Name="PowerText" Text="—" Style="{StaticResource ModernValue}" TextWrapping="Wrap" Margin="0,8,0,6"/>
+                        <TextBlock x:Name="UptimeText" Style="{StaticResource ModernBody}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Resource history" Style="{StaticResource ModernCardTitle}"/><TextBlock Text="Last 30 samples • approx. one minute at 2-second intervals" Style="{StaticResource ModernBody}" Margin="0,4,0,0"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource AccentBrush}"/><TextBlock Text=" CPU" Foreground="{DynamicResource TextBrush}" Margin="0,0,14,0"/>
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource CleanupBrush}"/><TextBlock Text=" RAM" Foreground="{DynamicResource TextBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,18,0,5">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid Height="130"><TextBlock Text="100%" VerticalAlignment="Top" Style="{StaticResource InfoLabel}"/><TextBlock Text="50%" VerticalAlignment="Center" Style="{StaticResource InfoLabel}"/><TextBlock Text="0%" VerticalAlignment="Bottom" Style="{StaticResource InfoLabel}"/></Grid>
+                        <Viewbox Grid.Column="1" Height="130" Stretch="Fill">
+                            <Canvas Width="580" Height="120" ClipToBounds="True">
+                                <Line X1="0" X2="580" Y1="1" Y2="1" Stroke="{DynamicResource BorderBrush}"/>
+                                <Line X1="0" X2="580" Y1="60" Y2="60" Stroke="{DynamicResource BorderBrush}" StrokeDashArray="4 4"/>
+                                <Line X1="0" X2="580" Y1="119" Y2="119" Stroke="{DynamicResource BorderBrush}"/>
+                                <Polyline x:Name="CpuLine" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.5" StrokeLineJoin="Round"/>
+                                <Polyline x:Name="RamLine" Stroke="{DynamicResource CleanupBrush}" StrokeThickness="2.5" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+                    <TextBlock Text="New samples appear on the right. Gaps or unavailable readings are not extrapolated." Style="{StaticResource ModernBody}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel><TextBlock Text="NETWORK RECEIVE" Style="{StaticResource MetricTitle}"/><TextBlock x:Name="DownloadText" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="Active adapter traffic, not an internet speed test" Style="{StaticResource ModernBody}"/></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Text="NETWORK SEND" Style="{StaticResource MetricTitle}"/><TextBlock x:Name="UploadText" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="May include virtual adapters" Style="{StaticResource ModernBody}"/></StackPanel>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Busiest processes" Style="{StaticResource ModernCardTitle}"/><TextBlock x:Name="ProcessDetail" Style="{StaticResource ModernBody}" Margin="0,4,0,0"/></StackPanel>
+                        <ComboBox x:Name="SortPicker" Grid.Column="1" Width="145" SelectedIndex="0" SelectionChanged="Sort_Changed" AutomationProperties.Name="Sort processes">
+                            <ComboBoxItem Content="CPU utilization"/><ComboBoxItem Content="Memory usage"/>
+                        </ComboBox>
+                    </Grid>
+                    <Grid Margin="0,12,0,3">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="90"/><ColumnDefinition Width="115"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="PROCESS" Style="{StaticResource MetricTitle}"/><TextBlock Grid.Column="1" Text="PID" Style="{StaticResource MetricTitle}"/><TextBlock Grid.Column="2" Text="CPU" Style="{StaticResource MetricTitle}"/><TextBlock Grid.Column="3" Text="WORKING SET" Style="{StaticResource MetricTitle}"/>
+                    </Grid>
+                    <ItemsControl x:Name="ProcessList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="90"/><ColumnDefinition Width="115"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Id}" Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding CpuDisplay}" Foreground="{DynamicResource AccentBrush}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding MemoryDisplay}" Foreground="{DynamicResource TextBrush}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="CPU is estimated across all logical processors. Protected or new processes may have unavailable values." Style="{StaticResource ModernBody}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel>
+                    <TextBlock Text="Fixed local storage" Style="{StaticResource ModernCardTitle}"/>
+                    <TextBlock Text="Available capacity, not SSD health or temperature." Style="{StaticResource ModernBody}" Margin="0,4,0,10"/>
+                    <TextBlock x:Name="DriveStatus" Style="{StaticResource ModernBody}"/>
+                    <ItemsControl x:Name="DriveList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,8,0,9">
+                                    <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding SpaceDisplay}" Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource ModernValue}"/>
+                                    </DockPanel>
+                                    <ProgressBar Value="{Binding UsedPercent}" Maximum="100" Style="{StaticResource MetricBar}" Height="6" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -5,9 +5,23 @@
 > A Windows PC Toolkit — Designed by Harman
 > **Latest public release:** v2.1.0
 >
-> **A Windows PC Toolkit — Designed by Harman**
+> **Development preview:** v3.0.0 Titanium Edition (not yet released)
 
 A practical Windows desktop toolkit for gaming, system management, cleanup, organization, diagnostics, startup visibility, customization, and everyday PC utilities.
+
+## Titanium Edition development preview (v3.0.0)
+
+- Redesigned dark Titanium shell, modern navigation glyphs, more compact sidebar, refined Home dashboard and sixth theme. Existing saved themes remain unchanged; choose Titanium under Customize.
+- Performance Center: live CPU and memory history, receive/send rates, sortable top 10 processes, battery/power status, uptime and fixed-drive capacity.
+- Pause/resume monitoring and export an explicitly saved local diagnostic report (excludes machine name, IP/MAC addresses, process names and IDs).
+- Search every toolkit section with **Ctrl+K**, including keyboard navigation and Escape.
+- Background telemetry sampling avoids blocking the UI; no monitoring after leaving the performance page except an in-flight read.
+- No new NuGet dependencies. Existing gaming, cleanup, organizer, startup, system and customization features remain available.
+- No fake FPS, temperatures, SMART condition, or “optimization” scores. Adapter traffic is not internet speed; drive capacity is not drive health.
+
+### Validate the preview on Windows
+
+`dotnet build HarmanPCTools.sln -c Release` and `dotnet run --project tests/HarmanPCTools.Checks -c Release`. Then launch the app, switch to Titanium, visit Performance, wait for at least three samples, pause/resume, sort the process list, save a report, test Ctrl+K, and navigate back to every existing page. Check Windows scaling at 100%, 125% and 150%. The public 2.1.0 release remains unchanged until a new tested tag is published.
 
 ## What’s new in v2.1.0
 
@@ -110,7 +124,7 @@ GitHub Actions builds the Windows portable executable and Inno Setup installer a
 
 For a future patch or feature release:
 
-1. Update the version values in `HarmanPCTools.csproj`.
+1. Update the version values in `HarmanPCTools/HarmanPCTools.csproj`.
 2. Update `CHANGELOG.md`.
 3. Test locally.
 4. Commit and push the changes.

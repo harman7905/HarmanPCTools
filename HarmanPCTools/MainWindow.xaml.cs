@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using HarmanPCTools.Services;
 using HarmanPCTools.Pages;
 
@@ -12,10 +13,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
         var startPage = AppSettingsService.Current.OpenLastPageOnStartup
             ? AppSettingsService.Current.LastOpenedPage
             : "Home";
-        var button = FindNavButton(startPage) ?? HomeNav;
+        var button = FindNavButton(startPage);
         NavigateTo(startPage, button);
     }
 
@@ -33,14 +35,17 @@ public partial class MainWindow : Window
 
     public void NavigateTo(string tag, Button? button)
     {
-        if (button is not null)
-            SetActive(button);
+        button ??= FindNavButton(tag);
+        if (button is null) { tag = "Home"; button = HomeNav; }
+        SetActive(button);
+        PageNameText.Text = tag == "Home" ? "Overview" : tag;
 
         AppSettingsService.SetLastOpenedPage(tag);
 
         PageHost.Content = tag switch
         {
             "Home" => new HomePage(),
+            "Performance" => new PerformancePage(),
             "Gaming" => new GamingPage(),
             "System" => new SystemPage(),
             "Cleanup" => new CleanupPage(),
@@ -58,6 +63,7 @@ public partial class MainWindow : Window
     private Button? FindNavButton(string tag) => tag switch
     {
         "Home" => HomeNav,
+        "Performance" => PerformanceNav,
         "Gaming" => GamingNav,
         "System" => SystemNav,
         "Cleanup" => CleanupNav,
@@ -70,6 +76,24 @@ public partial class MainWindow : Window
         "About" => AboutNav,
         _ => null
     };
+
+    private void Search_Click(object sender, RoutedEventArgs e) => OpenSearch();
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            OpenSearch();
+        }
+    }
+
+    private void OpenSearch()
+    {
+        var search = new ToolSearchWindow { Owner = this };
+        if (search.ShowDialog() == true && search.SelectedPage is { } page)
+            NavigateTo(page);
+    }
 
     private void SetActive(Button button)
     {

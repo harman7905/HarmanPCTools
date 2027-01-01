@@ -20,6 +20,13 @@ public static class ThemeService
         new[]
         {
             new ThemeDefinition(
+                "Titanium",
+                "#080B12", "#0D111B", "#131B29", "#0D1521", "#263346",
+                "#F2F6FD", "#A6B4C9", "#80B5FF", "#1A2F4C",
+                "#182334", "#1B293C", "#24354A", "#A0CAFF",
+                "#6EE7B7", "#FACC75", "#FCA5A5"),
+
+            new ThemeDefinition(
                 "Harman Blue",
                 "#080D14", "#0B121A", "#101923", "#151F2B", "#263544",
                 "#F4F8FC", "#94A4B6", "#3A9EDB", "#163550",

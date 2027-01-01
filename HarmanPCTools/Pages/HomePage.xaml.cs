@@ -11,6 +11,7 @@ public partial class HomePage : UserControl
 {
     private readonly SystemMetricsService _metrics = new();
     private readonly DispatcherTimer _timer;
+    private bool _sampling;
 
     public HomePage()
     {
@@ -19,22 +20,25 @@ public partial class HomePage : UserControl
         GreetingText.Text = GetGreeting();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _timer.Tick += (_, _) => UpdateMetrics();
+        _timer.Tick += async (_, _) => await UpdateMetricsAsync();
 
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
-            UpdateMetrics();
             _timer.Start();
+            await UpdateMetricsAsync();
         };
 
         Unloaded += (_, _) => _timer.Stop();
     }
 
-    private void UpdateMetrics()
+    private async Task UpdateMetricsAsync()
     {
+        if (_sampling) return;
+        _sampling = true;
         try
         {
-            var s = _metrics.GetSnapshot();
+            var s = await Task.Run(_metrics.GetSnapshot);
+            if (!IsLoaded) return;
 
             CpuText.Text = $"{s.CpuUsage:0}%";
             MemoryText.Text = $"{s.MemoryUsage:0}%";
@@ -53,14 +57,16 @@ public partial class HomePage : UserControl
             GpuText.Text = s.GpuName;
             DriveText.Text = $"{s.DriveFreeGb:0.0} GB free / {s.DriveTotalGb:0.0} GB";
 
+            bool unavailable = s.TotalMemoryGb <= 0 || s.DriveTotalGb <= 0;
             bool stressed = s.CpuUsage >= 90 || s.MemoryUsage >= 92 || s.StorageUsage >= 95;
-            HealthText.Text = stressed ? "●  CHECK PC STATUS" : "●  SYSTEM HEALTHY";
-            HealthText.Foreground = stressed
+            HealthText.Text = unavailable ? "●  PARTIAL METRICS" : stressed ? "●  HIGH UTILIZATION" : "●  UTILIZATION NORMAL";
+            HealthText.Foreground = stressed || unavailable
                 ? (System.Windows.Media.Brush)Application.Current.Resources["WarningBrush"]
                 : (System.Windows.Media.Brush)Application.Current.Resources["SuccessBrush"];
         }
         catch
         {
+            if (!IsLoaded) return;
             CpuText.Text = "N/A";
             MemoryText.Text = "N/A";
             StorageText.Text = "N/A";
@@ -68,6 +74,7 @@ public partial class HomePage : UserControl
             NetworkText.Text = "Unavailable";
             HealthText.Text = "●  STATUS UNAVAILABLE";
         }
+        finally { _sampling = false; }
     }
 
     private static string GetGreeting()
@@ -81,6 +88,7 @@ public partial class HomePage : UserControl
         };
     }
 
+    private void Performance_Click(object sender, RoutedEventArgs e) => Navigate("Performance");
     private void Gaming_Click(object sender, RoutedEventArgs e) => Navigate("Gaming");
     private void Cleanup_Click(object sender, RoutedEventArgs e) => Navigate("Cleanup");
     private void System_Click(object sender, RoutedEventArgs e) => Navigate("System");

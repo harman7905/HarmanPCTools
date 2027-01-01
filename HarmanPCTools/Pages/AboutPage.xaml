@@ -10,7 +10,7 @@
                     <StackPanel>
                         <TextBlock Text="HARMAN PC TOOLKIT" Foreground="{DynamicResource AccentBrush}" FontSize="27" FontWeight="Bold"/>
                         <TextBlock Text="A Windows PC Toolkit — Designed by Harman" Foreground="{DynamicResource TextBrush}" FontSize="15" Margin="0,6,0,0"/>
-                        <TextBlock Text="Version 2.1.0" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,8,0,0"/>
+                        <TextBlock Text="Version 3.0.0" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,8,0,0"/>
                     </StackPanel>
                     <Border Grid.Column="1" Width="82" Height="82" CornerRadius="24" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center">
                         <TextBlock Text="H" Foreground="{DynamicResource AccentBrush}" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>

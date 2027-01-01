@@ -11,23 +11,34 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Harman PC Toolkit" Foreground="{DynamicResource TextBrush}"
+                        <TextBlock Text="Your PC, in focus." Foreground="{DynamicResource TextBrush}"
                                    FontSize="30" FontWeight="Bold"/>
                         <TextBlock x:Name="GreetingText" Foreground="{DynamicResource AccentBrush}"
                                    FontSize="12" FontWeight="SemiBold" Margin="0,7,0,0"/>
-                        <TextBlock Text="All-in-one Windows PC toolkit — designed by Harman."
+                        <TextBlock Text="Monitor performance, manage storage and get to your tools faster." TextWrapping="Wrap"
                                    Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,4,0,0"/>
                     </StackPanel>
                     <Border Grid.Column="1" VerticalAlignment="Top" Padding="12,8"
                             Background="{DynamicResource SuccessSoftBrush}"
                             BorderBrush="{DynamicResource SuccessBrush}"
                             BorderThickness="1" CornerRadius="14">
-                        <TextBlock x:Name="HealthText" Text="●  SYSTEM HEALTHY"
+                        <TextBlock x:Name="HealthText" Text="●  CHECKING UTILIZATION"
                                    Foreground="{DynamicResource SuccessBrush}"
                                    FontSize="11" FontWeight="SemiBold"/>
                     </Border>
                 </Grid>
 
+                <Border Margin="0,20,0,0" CornerRadius="18" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="20">
+                    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#162B46" Offset="0"/><GradientStop Color="#101826" Offset="1"/></LinearGradientBrush></Border.Background>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="PERFORMANCE CENTER" Foreground="#A3CCFF" FontWeight="SemiBold" FontSize="11"/>
+                            <TextBlock Text="See where your resources go." Foreground="#F2F6FD" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,7"/>
+                            <TextBlock Text="Live charts, busiest processes, storage and power status." Foreground="#ACBBD2" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open monitor" Style="{StaticResource PrimaryButton}" Click="Performance_Click" VerticalAlignment="Center" Margin="18,0,0,0"/>
+                    </Grid>
+                </Border>
                 <Grid Margin="0,24,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -66,7 +77,7 @@
                 </Grid>
 
                 <TextBlock Text="ESSENTIAL TOOLS" Style="{StaticResource SectionTitleModern}" Margin="0,28,0,12"/>
-                <UniformGrid Columns="4">
+                <UniformGrid Columns="3">
                     <Button Style="{StaticResource FeatureCardButton}" BorderBrush="{DynamicResource GamingBrush}" Click="Gaming_Click">
                         <StackPanel>
                             <Border Style="{StaticResource FeatureIcon}" Background="{DynamicResource GamingSoftBrush}">
