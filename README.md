@@ -3,13 +3,11 @@
 ![Harman PC Toolkit](harman-pc-toolkit-banner.jpg)
 
 > A Windows PC Toolkit — Designed by Harman
-> **Latest public release:** v2.1.0
->
-> **Development preview:** v3.0.1 Titanium Edition (not yet released)
+> **Latest edition:** v3.0.1 Titanium Edition
 
 A practical Windows desktop toolkit for gaming, system management, cleanup, organization, diagnostics, startup visibility, customization, and everyday PC utilities.
 
-## Titanium Edition development preview (v3.0.1)
+## Titanium Edition (v3.0.1)
 
 - Redesigned dark Titanium shell, modern navigation glyphs, more compact sidebar, refined Home dashboard and sixth theme. Existing saved themes remain unchanged; choose Titanium under Customize.
 - Performance Center: live CPU and memory history, receive/send rates, sortable top 10 processes, battery/power status, uptime and fixed-drive capacity.
@@ -29,15 +27,15 @@ A practical Windows desktop toolkit for gaming, system management, cleanup, orga
 - **Widget:** optional desktop CPU/RAM monitor and session-only tray icon. Closing the widget stops sampling. Click the tray icon to open it again; closing the main toolkit removes the icon.
 - **Cleanup safeguards:** default local user temp folder only, eligible files older than 24 hours, no linked/offline/system paths or directory deletion; explicitly requests recycle bin via Windows. The downloads organizer skips links.
 
-### Install the development preview
+### Install Titanium Edition
 
-Download the **HarmanPCTools-Windows-Installer** ZIP artifact from the latest successful Windows Build run on the Titanium pull request, extract it and run `HarmanPCTools-Setup-3.0.1.exe`. The existing per-user installer identity is retained so it upgrades the previous installation, preserves the local profile, and creates the Start menu entry/uninstaller. The portable artifact is separate. The installer is unsigned like the previous release; verify the GitHub source and artifact before running it.
+Download `HarmanPCTools-Setup-3.0.1.exe` from the official [GitHub releases page](https://github.com/harman7905/HarmanPCTools/releases/latest) and run the installer. The existing per-user installer identity is retained so it upgrades the previous installation, preserves the local profile, and creates the Start menu entry/uninstaller. The portable executable is available separately; it runs without installation. The installer is unsigned like the previous release; verify the GitHub source and artifact before running it.
 
 The new Titanium theme can be applied immediately with the header button (other saved themes remain selectable). The command center has live CPU history, CPU/RAM/storage rings, a device summary and redesigned navigation. Performance storage bars display one-way read-only data; the regression suite realizes populated data templates and exercises live navigation.
 
-### Validate the preview on Windows
+### Validate on Windows
 
-`dotnet build HarmanPCTools.sln -c Release` and `dotnet run --project tests/HarmanPCTools.Checks -c Release`. Then launch the app, switch to Titanium, visit each new page, wait for at least three performance samples, pause/resume, sort the process list, save a report, test Ctrl+K, run a benchmark, inspect a small local test folder, create a profile for a trusted game and end the session, check supported NVIDIA sensors, and open/close the desktop widget and tray icon. Navigate back to every existing page. Check Windows scaling at 100%, 125% and 150%. The public 2.1.0 release remains unchanged until a new tested tag is published.
+`dotnet build HarmanPCTools.sln -c Release` and `dotnet run --project tests/HarmanPCTools.Checks -c Release`. Then launch the app, switch to Titanium, visit each new page, wait for at least three performance samples, pause/resume, sort the process list, save a report, test Ctrl+K, run a benchmark, inspect a small local test folder, create a profile for a trusted game and end the session, check supported NVIDIA sensors, and open/close the desktop widget and tray icon. Navigate back to every existing page. Check Windows scaling at 100%, 125% and 150%. Windows CI validates the build, live navigation and installer. Physical-device testing and publisher code signing remain outstanding.
 
 ## What’s new in v2.1.0
 
@@ -83,7 +81,7 @@ https://github.com/harman7905/HarmanPCTools/releases/latest
 
 The release page provides:
 
-- `HarmanPCTools-Setup-2.1.0.exe` — installer
+- `HarmanPCTools-Setup-3.0.1.exe` — installer
 - `HarmanPCTools.exe` — portable single-file executable
 
 ## Requirements
@@ -124,27 +122,7 @@ https://github.com/harman7905/HarmanPCTools
 
 ## Release workflow
 
-Releases are created from version tags. For a future release:
-
-```powershell
-git add .
-git commit -m "Release Harman PC Toolkit 2.x.x"
-git push origin main
-git tag v2.x.x
-git push origin v2.x.x
-```
-
-GitHub Actions builds the Windows portable executable and Inno Setup installer automatically.
-
-## Updating later
-
-For a future patch or feature release:
-
-1. Update the version values in `HarmanPCTools/HarmanPCTools.csproj`.
-2. Update `CHANGELOG.md`.
-3. Test locally.
-4. Commit and push the changes.
-5. Create and push the matching version tag.
+The Windows Build workflow tests the application, creates the installer and portable executable, and smoke-tests install/uninstall. To publish another tested version, update the project version and changelog, add version-specific release notes under `.github/release-notes/`, and update `.github/release-request.json` in a reviewed change to main. The dedicated publishing job runs only after the Windows build passes, validates the version, refuses to replace existing releases, and promotes the new release after both assets have been uploaded. Normal commits without a changed release request do not publish releases.
 
 ## Safety
 
