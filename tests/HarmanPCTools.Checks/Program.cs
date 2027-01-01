@@ -1,4 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.IO;
 using HarmanPCTools;
 using HarmanPCTools.Models;
 using HarmanPCTools.Pages;
@@ -14,8 +18,23 @@ internal static class Program
         _passed++;
     }
 
+    private static void Render(FrameworkElement page, string path)
+    {
+        var surface = new Border { Width = 1120, Height = 800, Background = (Brush)Application.Current.Resources["WindowSurfaceBrush"], Child = page };
+        surface.Measure(new Size(1120, 800));
+        surface.Arrange(new Rect(0, 0, 1120, 800));
+        surface.UpdateLayout();
+        var bitmap = new RenderTargetBitmap(1120, 800, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(surface);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+        Console.WriteLine($"Rendered {Path.GetFileName(path)}");
+    }
+
     [STAThread]
-    public static void Main()
+    public static void Main(string[] args)
     {
         Check(PerformanceMonitorService.Rate(100, 300, 2) == 100, "Network counter rate");
         Check(PerformanceMonitorService.Rate(300, 100, 2) is null, "Counter reset unavailable");
@@ -31,6 +50,46 @@ internal static class Program
         var report = PerformanceMonitorService.CreateReport(reading);
         Check(!report.Contains("SECRET-HOST") && !report.Contains("SECRET_PROCESS"), "Private identifiers omitted from report");
         Check(report.Contains("25.0 GB free") || report.Contains("25,0 GB free"), "Report includes drive capacity");
+        Check(StorageAnalyzerService.Category("test.MP4") == "Video", "Storage category classification");
+        string temp = Directory.CreateTempSubdirectory("harman-check-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(temp, "one.txt"), "same");
+            File.WriteAllText(Path.Combine(temp, "two.txt"), "same");
+            File.WriteAllText(Path.Combine(temp, "different.txt"), "else");
+            File.WriteAllText(Path.Combine(temp, "empty"), "");
+            var scan = StorageAnalyzerService.Scan(temp, true, CancellationToken.None);
+            Check(scan.FilesScanned == 4 && scan.TotalBytes == 12, "Storage totals reflect actual file sizes");
+            Check(scan.Duplicates.Count == 1 && scan.Duplicates[0].Files.Count == 2, "Full hash matches; equal length alone does not match");
+            Check(scan.Largest.Count == 4 && scan.Categories.Count == 2, "Storage ranking and category breakdown");
+            Check(File.Exists(Path.Combine(temp, "one.txt")) && File.Exists(Path.Combine(temp, "two.txt")), "Duplicate scan never modifies files");
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            bool cancelled = false;
+            try { StorageAnalyzerService.Scan(temp, true, cancellation.Token); } catch (OperationCanceledException) { cancelled = true; }
+            Check(cancelled, "Storage cancellation");
+            string executable = Path.Combine(temp, "fixture.exe");
+            File.WriteAllText(executable, "fixture: never executed");
+            string profilePath = Path.Combine(temp, "profiles.json");
+            var profileService = new GameProfileService(profilePath);
+            var id = Guid.NewGuid();
+            Check(profileService.SaveProfile(new(id, "Test profile", executable, true, 0, 0)), "Game profile saves locally");
+            var reloaded = new GameProfileService(profilePath);
+            Check(reloaded.Profiles.Single().Name == "Test profile" && reloaded.Profiles.Single().OpenMonitor, "Game profile roundtrip");
+            Check(!GameProfileService.ValidPath(Path.Combine(temp,"one.txt")), "Reject non-executable profiles");
+            Check(reloaded.Remove(id) && File.Exists(executable) && reloaded.Profiles.Count == 0, "Removing profile never removes executable");
+        }
+        finally { Directory.Delete(temp, true); }
+        var gpu = HardwareInventoryService.ParseNvidia("45, 67, 2048, 8192, 555.99, NVIDIA RTX Test").Single();
+        Check(gpu.Usage == 45 && gpu.Celsius == 67 && gpu.MemoryBar == 25, "Parse supported NVIDIA readings");
+        var missing = HardwareInventoryService.ParseNvidia("[N/A], [Not Supported], [N/A], [N/A], 555.99, NVIDIA RTX Test").Single();
+        Check(missing.Usage is null && missing.Celsius is null && missing.TotalMiB is null, "Unavailable GPU readings not faked");
+        Check(HardwareInventoryService.ParseNvidia("unexpected response").Count == 0, "Reject invalid driver output");
+        var apps = new InstalledApp[] { new("Editor","1.0","Harman","Current user",100), new("Game","2","Vendor","All users",10000), new("Tool","1","Harman","All users",null) };
+        Check(InstalledAppsService.Filter(apps,"harman editor",false).Single().Name == "Editor", "Application search across fields");
+        Check(InstalledAppsService.Filter(apps,"",true)[0].Name == "Game", "Application size sort");
+        var bench = BenchmarkService.Run(CancellationToken.None, duration: TimeSpan.FromMilliseconds(60));
+        Check(bench.HashMiBPerSecond > 0 && bench.CopyMiBPerSecond > 0, "Bounded actual benchmark smoke");
         var app = new Application();
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri("pack://application:,,,/HarmanPCTools;component/Styles.xaml", UriKind.Absolute) });
@@ -42,6 +101,39 @@ internal static class Program
         Check(home.FindName("CpuText") is not null, "Home XAML loads");
         Check(performance.FindName("CpuLine") is not null && performance.FindName("ProcessList") is not null, "Performance XAML loads");
         Check(search.FindName("QueryText") is not null, "Search XAML loads");
+        var storage = new StorageLabPage();
+        var hardware = new HardwarePage();
+        var installedApps = new AppsPage();
+        var profiles = new GameProfilesPage();
+        var benchmark = new BenchmarkPage();
+        var widget = new PerformanceWidget(() => {}, () => {});
+        Check(storage.FindName("LargeList") is not null && storage.FindName("DuplicateList") is not null, "Storage Lab XAML loads");
+        Check(hardware.FindName("GpuList") is not null, "Hardware Studio XAML loads");
+        Check(installedApps.FindName("AppGrid") is not null, "App inventory XAML loads");
+        Check(profiles.FindName("ProfilesList") is not null, "Profiles XAML loads");
+        Check(benchmark.FindName("History") is not null, "Benchmark XAML loads");
+        Check(widget.FindName("CpuBar") is not null, "Desktop widget XAML loads");
+        if (args.Length == 2 && args[0] == "--screenshots")
+        {
+            Directory.CreateDirectory(args[1]);
+            // Preview fixtures are exclusively synthetic and explicitly identified.
+            ((TextBlock)hardware.FindName("GpuStatus")).Text = "Design preview • synthetic sensor values";
+            ((ItemsControl)hardware.FindName("GpuList")).ItemsSource = new[] {gpu with { Name = "NVIDIA RTX — example adapter" }};
+            ((TextBlock)hardware.FindName("InventoryStatus")).Text = "Example component inventory";
+            ((ItemsControl)hardware.FindName("InventoryList")).ItemsSource = new HardwareEntry[] {new("Processor","Example 8-core CPU • 16 logical processors"),new("Memory module","16 GB • 4800 MHz"),new("Display adapter","Example adapter"),new("Disk model","1 TB SSD")};
+            ((TextBlock)benchmark.FindName("BenchmarkStatus")).Text = "Design preview • synthetic result";
+            ((TextBlock)benchmark.FindName("HashText")).Text = "1,850 MiB/s";
+            ((TextBlock)benchmark.FindName("CopyText")).Text = "12,400 MiB/s";
+            ((TextBlock)storage.FindName("ScanStatus")).Text = "Design preview • synthetic file distribution";
+            ((TextBlock)storage.FindName("TotalText")).Text = "36.8 GB";
+            ((TextBlock)storage.FindName("CountText")).Text = "3,214";
+            ((TextBlock)storage.FindName("DuplicateText")).Text = "12";
+            ((ItemsControl)storage.FindName("CategoryList")).ItemsSource = new StorageCategory[] {new("Video",18000000000,46),new("Programs",11000000000,28),new("Archives",5500000000,14),new("Documents",4500000000,12)};
+            Render(hardware, Path.Combine(args[1], "hardware-preview.png"));
+            Render(storage, Path.Combine(args[1], "storage-preview.png"));
+            Render(benchmark, Path.Combine(args[1], "benchmark-preview.png"));
+        }
+        widget.Close();
         var monitor = new PerformanceMonitorService();
         var sample = monitor.Sample();
         Check(sample.System.ProcessorCount > 0 && sample.System.CpuUsage is >= 0 and <= 100, "Windows telemetry smoke test");

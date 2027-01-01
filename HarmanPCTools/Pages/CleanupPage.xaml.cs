@@ -7,26 +7,33 @@ namespace HarmanPCTools.Pages;
 public partial class CleanupPage : UserControl
 {
     private readonly CleanupService _cleanup = new();
+    private bool _busy;
 
     public CleanupPage()
     {
         InitializeComponent();
-        TempPathText.Text = _cleanup.UserTempPath;
-        Loaded += (_, _) => Scan();
+        TempPathText.Text = _cleanup.CanClean ? _cleanup.UserTempPath : "Custom or linked temp path: use Windows Storage Settings." ;
+        Loaded += async (_, _) => await ScanAsync();
     }
 
-    private void Scan()
+    private async Task ScanAsync()
     {
-        TempSizeText.Text =
-            CleanupService.FormatBytes(_cleanup.CalculateTempSize());
+        if (_busy) return;
+        _busy = true;
+        ScanButton.IsEnabled = CleanButton.IsEnabled = false;
+        TempSizeText.Text = "Calculating…";
+        try { TempSizeText.Text = _cleanup.CanClean ? CleanupService.FormatBytes(await Task.Run(_cleanup.CalculateTempSize)) : "Unavailable"; }
+        catch { TempSizeText.Text = "Unavailable"; }
+        finally { _busy = false; ScanButton.IsEnabled = true; CleanButton.IsEnabled = _cleanup.CanClean; }
     }
 
-    private void Scan_Click(object sender, RoutedEventArgs e) => Scan();
+    private async void Scan_Click(object sender, RoutedEventArgs e) => await ScanAsync();
 
-    private void Clean_Click(object sender, RoutedEventArgs e)
+    private async void Clean_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy || !_cleanup.CanClean) return;
         MessageBoxResult result = MessageBox.Show(
-            "Clean the current user's temporary folder?\n\nFiles currently in use will be skipped.",
+            "Move eligible temporary files older than 24 hours to the Recycle Bin?\n\nLinked, system and inaccessible files are skipped. Windows may prompt separately for items it cannot recycle.",
             "Harman PC Toolkit",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -35,10 +42,10 @@ public partial class CleanupPage : UserControl
             return;
 
         int count = _cleanup.DeleteUserTempFiles(out long freedBytes);
-        Scan();
+        await ScanAsync();
 
         MessageBox.Show(
-            $"Cleanup finished.\n\nItems removed: {count}\nSpace freed: {CleanupService.FormatBytes(freedBytes)}",
+            $"Cleanup finished.\n\nItems removed: {count}\nLogical file size moved: {CleanupService.FormatBytes(freedBytes)}",
             "Harman PC Toolkit");
     }
 

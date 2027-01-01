@@ -1,0 +1,39 @@
+<UserControl x:Class="HarmanPCTools.Pages.BenchmarkPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24">
+            <TextBlock Text="Benchmark lab" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Run short, reproducible local CPU and memory workloads. No system changes, downloads or disk stress." Style="{StaticResource ModernBody}" Margin="0,5,0,16"/>
+            <Border Style="{StaticResource ModernCard}" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Quick performance test" Style="{StaticResource ModernCardTitle}"/>
+                    <TextBlock Text="Two 2-second measurements using one worker and 8 MiB buffers. Close heavy applications for more consistent results. Results depend on workload, power mode and cache." Style="{StaticResource ModernBody}" Margin="0,7,0,14"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="RunButton" Click="Run_Click" Content="Run benchmark" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"/>
+                        <Button x:Name="CancelButton" Click="Cancel_Click" Content="Cancel" IsEnabled="False" Style="{StaticResource SecondaryButton}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="BenchmarkStatus" Text="Ready" Style="{StaticResource ModernBody}" Margin="0,14,0,0"/>
+                </StackPanel>
+            </Border>
+            <UniformGrid Columns="2">
+                <Border Style="{StaticResource ModernCard}" Margin="0,0,7,14" Padding="22"><StackPanel>
+                    <TextBlock Text="CPU" Style="{StaticResource MetricTitle}"/>
+                    <TextBlock Text="SHA-256 throughput" Style="{StaticResource ModernCardTitle}" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="HashText" Text="—" Foreground="{DynamicResource AccentBrush}" FontSize="32" FontWeight="Bold" Margin="0,10,0,8"/>
+                    <TextBlock Text="Single-worker measured MiB/s; hardware acceleration may be used." Style="{StaticResource ModernBody}"/>
+                </StackPanel></Border>
+                <Border Style="{StaticResource ModernCard}" Margin="7,0,0,14" Padding="22"><StackPanel>
+                    <TextBlock Text="MEMORY" Style="{StaticResource MetricTitle}"/>
+                    <TextBlock Text="Buffer copy throughput" Style="{StaticResource ModernCardTitle}" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="CopyText" Text="—" Foreground="{DynamicResource CleanupBrush}" FontSize="32" FontWeight="Bold" Margin="0,10,0,8"/>
+                    <TextBlock Text="Measured MiB/s for an in-memory copy, including cache effects." Style="{StaticResource ModernBody}"/>
+                </StackPanel></Border>
+            </UniformGrid>
+            <Border Style="{StaticResource ModernCard}">
+                <StackPanel><TextBlock Text="Current-session history" Style="{StaticResource ModernCardTitle}" Margin="0,0,0,10"/>
+                    <ListBox x:Name="History" Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" MinHeight="110"/>
+                    <TextBlock Text="Up to five runs retained while this page is open. No artificial health score or comparison against other devices." Style="{StaticResource ModernBody}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

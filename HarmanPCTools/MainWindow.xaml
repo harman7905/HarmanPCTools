@@ -57,15 +57,30 @@
                         <Button x:Name="PerformanceNav" AutomationProperties.Name="Performance" Tag="Performance" Click="Nav_Click" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Performance" VerticalAlignment="Center"/></StackPanel>
                         </Button>
+                        <Button x:Name="HardwareNav" AutomationProperties.Name="Hardware" Tag="Hardware" Click="Nav_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE950;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Hardware" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button x:Name="BenchmarksNav" AutomationProperties.Name="Benchmarks" Tag="Benchmarks" Click="Nav_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Benchmarks" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
                         <TextBlock Text="WORKSPACE" Style="{StaticResource SidebarSectionLabel}" Margin="6,18,0,8"/>
                         <Button x:Name="GamingNav" AutomationProperties.Name="Gaming" Tag="Gaming" Click="Nav_Click" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Gaming" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button x:Name="GameProfilesNav" AutomationProperties.Name="Game Profiles" Tag="GameProfiles" Click="Nav_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Game Profiles" VerticalAlignment="Center"/></StackPanel>
                         </Button>
                         <Button x:Name="SystemNav" AutomationProperties.Name="System" Tag="System" Click="Nav_Click" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE770;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="System" VerticalAlignment="Center"/></StackPanel>
                         </Button>
                         <Button x:Name="CleanupNav" AutomationProperties.Name="Cleanup" Tag="Cleanup" Click="Nav_Click" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Cleanup" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button x:Name="StorageLabNav" AutomationProperties.Name="Storage Lab" Tag="StorageLab" Click="Nav_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Storage Lab" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button x:Name="AppsNav" AutomationProperties.Name="App Inventory" Tag="Apps" Click="Nav_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE71D;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="App Inventory" VerticalAlignment="Center"/></StackPanel>
                         </Button>
                         <Button x:Name="OrganizerNav" AutomationProperties.Name="Organizer" Tag="Organizer" Click="Nav_Click" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="16" Width="28" VerticalAlignment="Center"/><TextBlock Text="Organizer" VerticalAlignment="Center"/></StackPanel>
@@ -98,7 +113,7 @@
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" CornerRadius="12">
                     <StackPanel>
-                        <TextBlock Text="READY" Foreground="{DynamicResource SuccessBrush}"
+                        <TextBlock Text="LOCAL TOOLKIT" Foreground="{DynamicResource SuccessBrush}"
                                    FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Windows PC toolkit" Foreground="{DynamicResource TextBrush}"
                                    FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0"/>
@@ -119,13 +134,13 @@
                     <TextBlock Text="Harman PC Toolkit" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock x:Name="PageNameText" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                 </StackPanel>
-                <Button Grid.Column="1" Click="Search_Click" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="Find a tool, Control K" MinWidth="220">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="Widget" Click="Widget_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" ToolTip="Open optional desktop monitor and session-only tray icon"/><Button Click="Search_Click" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="Find a tool, Control K" MinWidth="220">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBlock Text="Find a tool or page" VerticalAlignment="Center" Margin="0,0,16,0"/>
                         <TextBlock Text="Ctrl K" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                </Button>
+                </Button></StackPanel>
             </Grid>
             <Border Grid.Row="1" Background="{DynamicResource WindowSurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="20"/>
             <ContentControl Grid.Row="1" x:Name="PageHost" Margin="5"/>

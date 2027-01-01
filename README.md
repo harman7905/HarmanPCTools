@@ -19,9 +19,19 @@ A practical Windows desktop toolkit for gaming, system management, cleanup, orga
 - No new NuGet dependencies. Existing gaming, cleanup, organizer, startup, system and customization features remain available.
 - No fake FPS, temperatures, SMART condition, or “optimization” scores. Adapter traffic is not internet speed; drive capacity is not drive health.
 
+### Full Titanium suite
+
+- **Hardware Studio:** local CIM inventory, CPU/core counts, RAM modules, firmware, graphics driver and storage models. Optional NVIDIA SMI GPU utilization, temperature and VRAM readings with a 5-second on-page refresh. Unsupported sensors stay unavailable.
+- **Storage Lab:** choose a local folder, categorize logical file sizes, rank the largest files and opt into complete SHA-256 content comparisons; bounded to 50,000 entries and 8 GiB hashing, with cancel and no file deletion. Hard links and file allocation mean logical duplicate size is not guaranteed reclaimable space.
+- **App Inventory:** searchable desktop registry app records, estimated sizes and Windows settings handoff (not all Store apps).
+- **Gaming Profiles:** explicit local EXE launcher, optional desktop monitoring, profile editing and manually timed session history. No changes to clocks, services, affinities, or power plans. Closing the toolkit ends and saves a tracked session.
+- **Benchmark Lab:** short single-worker CPU hashing and in-memory buffer copy tests, measured throughput and current-session history. Not a disk test or FPS benchmark.
+- **Widget:** optional desktop CPU/RAM monitor and session-only tray icon. Closing the widget stops sampling. Click the tray icon to open it again; closing the main toolkit removes the icon.
+- **Cleanup safeguards:** default local user temp folder only, eligible files older than 24 hours, no linked/offline/system paths or directory deletion; explicitly requests recycle bin via Windows. The downloads organizer skips links.
+
 ### Validate the preview on Windows
 
-`dotnet build HarmanPCTools.sln -c Release` and `dotnet run --project tests/HarmanPCTools.Checks -c Release`. Then launch the app, switch to Titanium, visit Performance, wait for at least three samples, pause/resume, sort the process list, save a report, test Ctrl+K, and navigate back to every existing page. Check Windows scaling at 100%, 125% and 150%. The public 2.1.0 release remains unchanged until a new tested tag is published.
+`dotnet build HarmanPCTools.sln -c Release` and `dotnet run --project tests/HarmanPCTools.Checks -c Release`. Then launch the app, switch to Titanium, visit each new page, wait for at least three performance samples, pause/resume, sort the process list, save a report, test Ctrl+K, run a benchmark, inspect a small local test folder, create a profile for a trusted game and end the session, check supported NVIDIA sensors, and open/close the desktop widget and tray icon. Navigate back to every existing page. Check Windows scaling at 100%, 125% and 150%. The public 2.1.0 release remains unchanged until a new tested tag is published.
 
 ## What’s new in v2.1.0
 

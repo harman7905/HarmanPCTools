@@ -11,6 +11,11 @@ public partial class ToolSearchWindow : Window
     [
         new("Home", "Overview", "Dashboard, activity and favorites"),
         new("Performance", "Performance monitor", "Live CPU, RAM, network, battery, disks and processes"),
+        new("Hardware", "Hardware studio", "GPU temperature, NVIDIA VRAM, driver, CPU, memory, motherboard BIOS and disks"),
+        new("Benchmarks", "Benchmark lab", "CPU SHA-256 and memory copy throughput"),
+        new("GameProfiles", "Gaming profiles", "Custom game launcher, manual playtime, session history and widget"),
+        new("StorageLab", "Storage lab", "Folder analysis, biggest files, exact duplicate content and file type breakdown"),
+        new("Apps", "Application inventory", "Installed applications, vendor, version, app management"),
         new("Gaming", "Gaming center", "Game shortcuts, session timer, Steam, Epic, OBS"),
         new("System", "System information", "Windows, CPU, graphics, machine specs and system report"),
         new("Cleanup", "Cleanup center", "Temporary files, recycle bin and storage shortcuts"),

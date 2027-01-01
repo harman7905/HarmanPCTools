@@ -9,11 +9,22 @@ namespace HarmanPCTools;
 public partial class MainWindow : Window
 {
     private Button? _activeButton;
+    private PerformanceWidget? _widget;
+    private TrayIconService? _tray;
 
     public MainWindow()
     {
         InitializeComponent();
         PreviewKeyDown += MainWindow_PreviewKeyDown;
+        Closing += (_, e) =>
+        {
+            if (GameProfilesPage.Profiles.ActiveId is not null && !GameProfilesPage.Profiles.Stop())
+            {
+                if (MessageBox.Show("The session history could not be saved. Exit anyway?", "Harman PC Toolkit", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) e.Cancel = true;
+            }
+            if (!e.Cancel) _tray?.Disable();
+        };
+        Closed += (_, _) => { _widget?.Close(); _tray?.Dispose(); };
         var startPage = AppSettingsService.Current.OpenLastPageOnStartup
             ? AppSettingsService.Current.LastOpenedPage
             : "Home";
@@ -38,7 +49,7 @@ public partial class MainWindow : Window
         button ??= FindNavButton(tag);
         if (button is null) { tag = "Home"; button = HomeNav; }
         SetActive(button);
-        PageNameText.Text = tag == "Home" ? "Overview" : tag;
+        PageNameText.Text = tag switch { "Home" => "Overview", "GameProfiles" => "Game Profiles", "StorageLab" => "Storage Lab", "Apps" => "App Inventory", _ => tag };
 
         AppSettingsService.SetLastOpenedPage(tag);
 
@@ -46,6 +57,11 @@ public partial class MainWindow : Window
         {
             "Home" => new HomePage(),
             "Performance" => new PerformancePage(),
+            "Apps" => new AppsPage(),
+            "StorageLab" => new StorageLabPage(),
+            "GameProfiles" => new GameProfilesPage(),
+            "Benchmarks" => new BenchmarkPage(),
+            "Hardware" => new HardwarePage(),
             "Gaming" => new GamingPage(),
             "System" => new SystemPage(),
             "Cleanup" => new CleanupPage(),
@@ -64,6 +80,11 @@ public partial class MainWindow : Window
     {
         "Home" => HomeNav,
         "Performance" => PerformanceNav,
+        "Apps" => AppsNav,
+        "StorageLab" => StorageLabNav,
+        "GameProfiles" => GameProfilesNav,
+        "Benchmarks" => BenchmarksNav,
+        "Hardware" => HardwareNav,
         "Gaming" => GamingNav,
         "System" => SystemNav,
         "Cleanup" => CleanupNav,
@@ -93,6 +114,24 @@ public partial class MainWindow : Window
         var search = new ToolSearchWindow { Owner = this };
         if (search.ShowDialog() == true && search.SelectedPage is { } page)
             NavigateTo(page);
+    }
+
+    private void Widget_Click(object sender, RoutedEventArgs e) => ShowPerformanceWidget();
+
+    public void ShowPerformanceWidget()
+    {
+        if (_widget is not null) { _widget.Activate(); return; }
+        try
+        {
+            _tray ??= new TrayIconService(this, ShowPerformanceWidget);
+            _tray.Enable();
+        }
+        catch { /* The widget is still useful when the system tray is unavailable. */ }
+        _widget = new PerformanceWidget(
+            () => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); NavigateTo("Performance"); },
+            () => _tray?.Disable());
+        _widget.Closed += (_, _) => _widget = null;
+        _widget.Show();
     }
 
     private void SetActive(Button button)

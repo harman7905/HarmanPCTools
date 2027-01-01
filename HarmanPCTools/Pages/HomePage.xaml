@@ -39,6 +39,27 @@
                         <Button Grid.Column="1" Content="Open monitor" Style="{StaticResource PrimaryButton}" Click="Performance_Click" VerticalAlignment="Center" Margin="18,0,0,0"/>
                     </Grid>
                 </Border>
+                <TextBlock Text="Advanced workspace" Style="{StaticResource SectionTitleModern}" Margin="0,20,0,10"/>
+                <UniformGrid Columns="3">
+                    <Button Tag="Hardware" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE950;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="Hardware studio" Style="{StaticResource FeatureTitle}"/><TextBlock Text="GPU sensors and component inventory" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                    <Button Tag="StorageLab" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="Storage lab" Style="{StaticResource FeatureTitle}"/><TextBlock Text="Find large files and matched duplicates" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                    <Button Tag="Apps" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE71D;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="App inventory" Style="{StaticResource FeatureTitle}"/><TextBlock Text="Search your registered applications" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                    <Button Tag="GameProfiles" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="Game profiles" Style="{StaticResource FeatureTitle}"/><TextBlock Text="Launch games and track manual sessions" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                    <Button Tag="Benchmarks" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="Benchmark lab" Style="{StaticResource FeatureTitle}"/><TextBlock Text="Short CPU and memory workloads" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                    <Button Tag="Widget" Click="Advanced_Click" Style="{StaticResource CardButton}" HorizontalContentAlignment="Left" MinHeight="80">
+                        <StackPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE770;" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="Desktop monitor" Style="{StaticResource FeatureTitle}"/><TextBlock Text="Optional always-on-top performance widget" Style="{StaticResource FeatureDescription}"/></StackPanel>
+                    </Button>
+                </UniformGrid>
                 <Grid Margin="0,24,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

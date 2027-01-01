@@ -88,6 +88,12 @@ public partial class HomePage : UserControl
         };
     }
 
+    private void Advanced_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string tag } || Application.Current.MainWindow is not MainWindow window) return;
+        if (tag == "Widget") window.ShowPerformanceWidget(); else window.NavigateTo(tag);
+    }
+
     private void Performance_Click(object sender, RoutedEventArgs e) => Navigate("Performance");
     private void Gaming_Click(object sender, RoutedEventArgs e) => Navigate("Gaming");
     private void Cleanup_Click(object sender, RoutedEventArgs e) => Navigate("Cleanup");

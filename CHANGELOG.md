@@ -6,6 +6,9 @@
 - Added live performance analysis, process ranking, adapter throughput, power and fixed-volume capacity.
 - Added pause/resume and local report export; retained existing tools and preferences.
 - Added Windows verification checks and documented manual smoke tests.
+- Expanded with hardware inventory and optional NVIDIA telemetry, read-only storage and duplicate analysis, installed-app search, gaming profiles, benchmark lab, optional desktop widget and session-only tray icon.
+- Hardened cleanup to older eligible files with Windows recycling and excluded links from folder operations.
+- Expanded automated Windows checks and CI-generated UI previews using synthetic data.
 - No release tag or installer published yet.
 
 ## v2.1.0 — UI Refresh & Rebrand

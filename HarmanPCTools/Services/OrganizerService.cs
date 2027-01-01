@@ -25,11 +25,12 @@ public sealed class OrganizerService
     public IReadOnlyDictionary<string, int> GetPreview()
     {
         Dictionary<string, int> result = new(StringComparer.OrdinalIgnoreCase);
-        if (!Directory.Exists(DownloadsPath))
+        if (!Directory.Exists(DownloadsPath) || !StorageAnalyzerService.IsLocalPlainPath(DownloadsPath))
             return result;
 
         foreach (string file in Directory.EnumerateFiles(DownloadsPath, "*", SearchOption.TopDirectoryOnly))
         {
+            if (!StorageAnalyzerService.IsLocalPlainPath(file)) continue;
             string ext = Path.GetExtension(file);
             string category = Categories.TryGetValue(ext, out string? value)
                 ? value
@@ -43,7 +44,7 @@ public sealed class OrganizerService
 
     public int Organize()
     {
-        if (!Directory.Exists(DownloadsPath))
+        if (!Directory.Exists(DownloadsPath) || !StorageAnalyzerService.IsLocalPlainPath(DownloadsPath))
             return 0;
 
         int moved = 0;
@@ -52,10 +53,12 @@ public sealed class OrganizerService
         {
             try
             {
+                if (!StorageAnalyzerService.IsLocalPlainPath(file)) continue;
                 string ext = Path.GetExtension(file);
                 string category = Categories.TryGetValue(ext, out string? value) ? value : "Other";
                 string destinationDir = Path.Combine(DownloadsPath, category);
                 Directory.CreateDirectory(destinationDir);
+                if (!StorageAnalyzerService.IsLocalPlainPath(destinationDir)) continue;
 
                 string destination = Path.Combine(destinationDir, Path.GetFileName(file));
                 destination = GetAvailableName(destination);

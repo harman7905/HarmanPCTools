@@ -26,7 +26,14 @@ jobs:
         run: dotnet build HarmanPCTools.sln --configuration Release --no-restore
 
       - name: Run Windows validation checks
-        run: dotnet run --project tests/HarmanPCTools.Checks --configuration Release --no-build
+        run: dotnet run --project tests/HarmanPCTools.Checks --configuration Release --no-build -- --screenshots dist/previews
+
+      - name: Upload UI previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: Titanium-design-previews
+          path: dist/previews/*.png
+          if-no-files-found: error
 
       - name: Publish
         run: >
