@@ -4,7 +4,7 @@
  Title="Harman PC Toolkit • Titanium" Width="1360" Height="900" MinWidth="1040" MinHeight="620"
  Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
  WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True" FontFamily="Segoe UI Variable, Segoe UI">
- <Grid x:Name="ShellRoot">
+ <Grid x:Name="ShellRoot" Background="{DynamicResource BgBrush}">
  <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="*"/></Grid.RowDefinitions>
  <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
  <Border Grid.ColumnSpan="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
@@ -16,8 +16,8 @@
  </StackPanel>
  <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0"><TextBlock Text="Workspace" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" FontSize="13"/><TextBlock Text="  /  " Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/><TextBlock x:Name="PageNameText" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/></StackPanel>
  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
- <Button Click="Search_Click" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="Find a tool, Control K" Width="200" Margin="0,0,9,0" Padding="13,9">
- <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Search tools" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Text="Ctrl+K" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" FontSize="11"/></Grid>
+ <Button Click="Search_Click" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="Find a tool, Control K" Width="200" HorizontalContentAlignment="Stretch" Margin="0,0,9,0" Padding="13,9">
+ <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Search tools" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Text="Ctrl+K" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" FontSize="11"/></Grid>
  </Button>
  <Button Content="Widget" Click="Widget_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,9,0" ToolTip="Open desktop monitor" Padding="14,9"/>
  <Button Content="Titanium" Click="Titanium_Click" Style="{StaticResource PrimaryButton}" ToolTip="Apply the new Titanium theme" Padding="14,9"/>
